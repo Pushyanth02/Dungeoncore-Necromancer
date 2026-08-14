@@ -1,0 +1,10 @@
+# CODEOWNERS
+#
+# Each line is a path pattern followed by the GitHub usernames (or team names)
+# that own it. GitHub automatically requests review from these owners when a
+# PR touches files under the matching path.
+#
+# Docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owner for everything in the repository.
+*  @Pushyanth02
