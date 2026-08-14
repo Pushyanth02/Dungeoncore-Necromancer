@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Cancel in-progress runs on the same branch when a new commit is pushed.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-build:
+    name: Lint & build (static export)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Build (static export, root base path)
+        run: bun run build
+        env:
+          # Build for the root path to verify the project compiles and exports.
+          # The deploy workflow sets the real <user>.github.io/<repo> base path.
+          NEXT_PUBLIC_BASE_PATH: ""
+
+      - name: Upload static export artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: next-export
+          path: out/
+          retention-days: 7

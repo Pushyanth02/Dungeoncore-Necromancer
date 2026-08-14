@@ -1,0 +1,83 @@
+// =============================================================================
+// Dungeoncore Necromancer — VS Code build tasks
+// Run via Command Palette (Ctrl/Cmd+Shift+P) -> "Tasks: Run Task".
+// - "dev"    : start the Next.js dev server (background) on port 3000
+// - "build"  : production build (this project uses output: "export" -> out/)
+// - "lint"   : ESLint flat-config check across the workspace
+// - "install": bun install
+// - "setup"  : sequence of install -> lint (run once after fresh clone)
+// =============================================================================
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev",
+      "type": "shell",
+      "command": "bun run dev",
+      "isBackground": true,
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      },
+      "problemMatcher": {
+        "owner": "nextjs",
+        "pattern": {
+          "regexp": "^\\s*(\\S.*):\\((\\d+),(\\d+)\\):\\s+(error|warning)\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Starting...",
+          "endsPattern": "Ready in"
+        }
+      }
+    },
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "bun run build",
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "lint",
+      "type": "shell",
+      "command": "bun run lint",
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      },
+      "problemMatcher": "$eslint-stylish"
+    },
+    {
+      "label": "install",
+      "type": "shell",
+      "command": "bun install",
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "setup",
+      "dependsOn": [
+        "install",
+        "lint"
+      ],
+      "dependsOrder": "sequence",
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+// =============================================================================
+// Dungeoncore Necromancer — VS Code workspace settings
+// Stack: Next.js 16 (App Router) + TypeScript 5 + Tailwind CSS 4 (preflight) + Zustand
+// Prettier is recommended (via extensions.json) but not required to be installed;
+// if it is absent, VS Code simply falls back to its built-in formatters.
+// =============================================================================
+{
+  // --- Editor: formatting & save actions ---
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "editor.tabSize": 2,
+
+  // --- Per-language overrides ---
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[css]": {
+    "editor.formatOnSave": true
+  },
+  "[json]": {
+    "editor.formatOnSave": true
+  },
+  "[jsonc]": {
+    "editor.formatOnSave": true
+  },
+
+  // --- ESLint ---
+  "eslint.workingDirectories": ["."],
+  "eslint.validate": [
+    "typescript",
+    "typescriptreact",
+    "javascript",
+    "javascriptreact"
+  ],
+
+  // --- TypeScript ---
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "typescript.preferences.importModuleSpecifier": "non-relative",
+
+  // --- Tailwind CSS IntelliSense (Tailwind v4) ---
+  // The app uses a custom BEM-style class system, not Tailwind utility
+  // classes, but Tailwind is retained for its preflight (CSS reset).
+  "tailwindCSS.experimental.classRegex": [
+    "className=\"([^\"]*)\"",
+    "className={\"([^\"]*)\"}"
+  ],
+  "tailwindCSS.includeLanguages": {
+    "typescriptreact": "html",
+    "typescript": "html"
+  },
+
+  // --- File associations (keep .css as css; treat env files as INI) ---
+  "files.associations": {
+    ".env*": "ini"
+  },
+
+  // --- File explorer & search hygiene ---
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/.next": true,
+    "**/out": true,
+    "**/.git": true,
+    "**/bun.lock": true
+  },
+  "search.exclude": {
+    "**/.next": true,
+    "**/out": true,
+    "**/bun.lock": true
+  },
+
+  // --- Emmet inside TSX ---
+  "emmet.includeLanguages": {
+    "typescriptreact": "html"
+  }
+}

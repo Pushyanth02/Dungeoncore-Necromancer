@@ -1,0 +1,27 @@
+// =============================================================================
+// Dungeoncore Necromancer — recommended VS Code extensions
+// Open the Extensions view (Ctrl/Cmd+Shift+X) and run "Show Workspace
+// Recommendations" to install all of these at once.
+// =============================================================================
+{
+  "recommendations": [
+    // Tailwind CSS v4 IntelliSense (autocompletion, linting, hover docs)
+    "bradlc.vscode-tailwindcss",
+    // ESLint flat-config aware linter
+    "dbaeumer.vscode-eslint",
+    // Prettier code formatter (recommended, optional)
+    "esbenp.prettier-vscode",
+    // Nightly TypeScript language server
+    "ms-vscode.vscode-typescript-next",
+    // Bun runtime & debugger support
+    "oven.bun-vscode",
+    // YAML syntax (GitHub Actions workflows, docker-compose, etc.)
+    "redhat.vscode-yaml",
+    // GitHub Pull Requests & Issues panel
+    "GitHub.vscode-pull-request-github",
+    // GitHub Actions workflow syntax highlighting & validation
+    "GitHub.vscode-github-actions",
+    // GitLens — rich git blame, history, diff visuals (optional, helpful)
+    "eamodio.gitlens"
+  ]
+}

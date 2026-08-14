@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="100%" height="100%">
+  <defs>
+    <radialGradient id="favBg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#241E17" />
+      <stop offset="70%" stop-color="#15120E" />
+      <stop offset="100%" stop-color="#0B0907" />
+    </radialGradient>
+    <linearGradient id="favGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF4DC" />
+      <stop offset="40%" stop-color="#DDBE7C" />
+      <stop offset="100%" stop-color="#8A6C32" />
+    </linearGradient>
+    <linearGradient id="favGoldDim" x1="100%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#423111" />
+      <stop offset="60%" stop-color="#735823" />
+      <stop offset="100%" stop-color="#B8934A" />
+    </linearGradient>
+    <radialGradient id="favGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="40%" stop-color="#C9A961" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#C9A961" stop-opacity="0" />
+    </radialGradient>
+
+    <style>
+      @keyframes favSpinCW {
+        0% { transform: rotate(0deg); transform-origin: 64px 64px; }
+        100% { transform: rotate(360deg); transform-origin: 64px 64px; }
+      }
+      @keyframes favSpinCCW {
+        0% { transform: rotate(0deg); transform-origin: 64px 64px; }
+        100% { transform: rotate(-360deg); transform-origin: 64px 64px; }
+      }
+      .fav-spin-cw { animation: favSpinCW 8s linear infinite; }
+      .fav-spin-ccw { animation: favSpinCCW 5s linear infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .fav-spin-cw, .fav-spin-ccw { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <!-- Background Base -->
+  <rect width="128" height="128" rx="28" fill="url(#favBg)" />
+  <rect width="124" height="124" x="2" y="2" rx="26" fill="none" stroke="#C9A961" stroke-width="1.5" opacity="0.4" />
+
+  <!-- Containment Ring -->
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#C9A961" stroke-width="1.5" stroke-dasharray="8 6" opacity="0.5" />
+  <circle cx="64" cy="64" r="34" fill="none" stroke="#DDBE7C" stroke-width="1" opacity="0.3" />
+
+  <!-- Outer Orbiting Proton Beads (Clockwise) -->
+  <g class="fav-spin-cw">
+    <circle cx="64" cy="18" r="2.8" fill="#FFFDF8" />
+    <circle cx="64" cy="110" r="2.8" fill="#5FD8FF" />
+  </g>
+
+  <!-- Inner Orbiting Proton Beads (Counter-Clockwise) -->
+  <g class="fav-spin-ccw">
+    <circle cx="30" cy="64" r="2.4" fill="#DDBE7C" />
+    <circle cx="98" cy="64" r="2.4" fill="#FFF4DC" />
+  </g>
+
+  <!-- Outer Glow -->
+  <circle cx="64" cy="64" r="28" fill="url(#favGlow)" opacity="0.4" />
+
+  <!-- Diamond Facets -->
+  <polygon points="64,22 36,64 64,64" fill="url(#favGold)" />
+  <polygon points="64,22 92,64 64,64" fill="#C4A157" />
+  <polygon points="36,64 64,106 64,64" fill="url(#favGoldDim)" />
+  <polygon points="92,64 64,106 64,64" fill="#543F17" />
+
+  <!-- Core Outline & Ridges -->
+  <polygon points="64,22 92,64 64,106 36,64" fill="none" stroke="#FFF5DE" stroke-width="1.5" />
+  <line x1="64" y1="22" x2="64" y2="106" stroke="#FFF5DE" stroke-width="1.2" opacity="0.9" />
+  <line x1="36" y1="64" x2="92" y2="64" stroke="#FFE8B5" stroke-width="1.2" opacity="0.7" />
+
+  <!-- Singularity Center -->
+  <circle cx="64" cy="64" r="8" fill="#FFFDF8" />
+  <circle cx="64" cy="64" r="3.5" fill="#C9A961" />
+
+  <!-- 4 Cardinal Ticks -->
+  <circle cx="64" cy="12" r="2" fill="#DDBE7C" />
+  <circle cx="64" cy="116" r="2" fill="#DDBE7C" />
+  <circle cx="12" cy="64" r="2" fill="#DDBE7C" />
+  <circle cx="116" cy="64" r="2" fill="#DDBE7C" />
+</svg>

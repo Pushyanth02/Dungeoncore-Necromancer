@@ -1,0 +1,23 @@
+{
+  "name": "Dungeoncore Necromancer — A Reading Platform",
+  "short_name": "Dungeoncore",
+  "description": "A Dungeoncore Necromancer reading platform. Seven arcs. Sixty-three chapters. One truth, buried under twenty-seven thousand loops.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#15120E",
+  "theme_color": "#15120E",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

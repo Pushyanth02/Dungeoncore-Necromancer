@@ -1,45 +1,41 @@
 # =============================================================================
-# Critical Source Code & Core Working Components (Protected)
+# Dependencies
 # =============================================================================
-/src/
-/public/
-/mini-services/
-/next.config.ts
-/tailwind.config.ts
-/postcss.config.mjs
-/eslint.config.mjs
-/tsconfig.json
-/package.json
-/bun.lock
-/package-lock.json
-/yarn.lock
-/pnpm-lock.yaml
-
-# =============================================================================
-# Build & Runtime Artifacts
-# =============================================================================
-/.next/
-/out/
-next-env.d.ts
-*.tsbuildinfo
 node_modules/
 /.pnp
 .pnp.*
 /.yarn/*
-/coverage
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# =============================================================================
+# Build & Runtime Artifacts
+# =============================================================================
+.next/
+out/
+build/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+.turbo/
+.vercel
 
 # =============================================================================
 # Environment Variables & Sensitive Configs
 # =============================================================================
 .env
-.env*
 .env*.local
-.env.*.local
+.env.production
+.env.staging
+.env.test
 *.pem
 *.key
 
 # =============================================================================
-# Logs
+# Logs & Diagnostic Outputs
 # =============================================================================
 *.log
 npm-debug.log*
@@ -50,30 +46,23 @@ dev.log
 server.log
 
 # =============================================================================
-# CI/CD Workflows & Cloud Infrastructure
+# Testing & Coverage
 # =============================================================================
-.github/workflows/
-.vercel
-Caddyfile
-.zscripts/
-/examples/
-/tests/
-/upload/
-/skills/
-/download/
+coverage/
+.nyc_output/
 
 # =============================================================================
-# IDE, Editor & Tooling Config
+# IDE & System Files
 # =============================================================================
-.vscode/
-.idea/
-*.iml
 .DS_Store
 Thumbs.db
 *.swp
 *.swo
 *~
-.editorconfig
-.claude
-.z-ai-config
-
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
