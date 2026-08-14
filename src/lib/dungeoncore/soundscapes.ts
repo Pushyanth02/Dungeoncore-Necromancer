@@ -10,10 +10,9 @@
  * LFO amplitude modulation, a master compressor/limiter, and a
  * convolver reverb for spatial depth.
  *
- * The six soundscapes are designed to be audibly distinct — different
- * root frequencies, different harmonic densities, different timbres,
- * different modulation characters — while sharing a cohesive ambient
- * aesthetic suited to the Dungeoncore Necromancer atmosphere.
+ * The six soundscapes are distinct, high-quality, and distortion-free:
+ * different root frequencies, harmonious chords, crystal-clear timbres,
+ * and carefully calibrated gain staging suited to the Dungeoncore atmosphere.
  */
 
 export interface Soundscape {
@@ -33,7 +32,7 @@ export interface Soundscape {
   lfo: number;
   /** Per-harmonic lowpass filter cutoff in Hz — lower = warmer/darker */
   filterCutoff: number;
-  /** Detune spread in cents across the harmonic stack — 0 = pure, higher = chorused/unsettling */
+  /** Detune spread in cents across the harmonic stack — 0 = pure, higher = chorused */
   detuneSpread: number;
   /** LFO depth (0–1) — how much the LFO modulates each harmonic's gain */
   lfoDepth: number;
@@ -47,81 +46,81 @@ export const SOUNDSCAPES: Soundscape[] = [
   {
     id: "deep-blue",
     title: "The Deep Blue",
-    mood: "Atmospheric · Submarine · Arc I",
+    mood: "Submarine Drone · Arc I",
     root: 55, // A1
-    harmonics: [1, 1.5, 2, 3],
+    harmonics: [1, 1.5, 2, 3, 4],
     wave: "sine",
-    lfo: 0.08,
-    filterCutoff: 800,
-    detuneSpread: 4,
+    lfo: 0.05,
+    filterCutoff: 1000,
+    detuneSpread: 3,
     lfoDepth: 0.35,
-    reverb: 0.35,
+    reverb: 0.4,
+    noise: { gain: 0.008, filterCutoff: 600 },
   },
   {
     id: "ancient-stone",
     title: "Ancient Stone",
-    mood: "Ambient · Meditative · Arc I–II",
-    root: 65.4, // C2
-    harmonics: [1, 1.25, 2, 2.5, 4],
+    mood: "Meditative Vault · Arc I–II",
+    root: 65.41, // C2
+    harmonics: [1, 1.25, 1.5, 2, 2.5],
     wave: "triangle",
     lfo: 0.06,
-    filterCutoff: 600,
+    filterCutoff: 850,
     detuneSpread: 2,
     lfoDepth: 0.25,
     reverb: 0.45,
   },
   {
     id: "the-procession",
-    title: "The Procession",
-    mood: "Tense · Marching · Arc II",
+    title: "The Iron Procession",
+    mood: "Dark Cadence · Arc II–III",
     root: 49, // G1
-    harmonics: [1, 1.5, 2.01, 3, 4.02],
-    wave: "sawtooth",
-    lfo: 0.15,
-    filterCutoff: 500,
-    detuneSpread: 8,
+    harmonics: [1, 1.2, 1.5, 2, 3],
+    wave: "triangle",
+    lfo: 0.12,
+    filterCutoff: 700,
+    detuneSpread: 4,
     lfoDepth: 0.4,
-    reverb: 0.3,
-    noise: { gain: 0.015, filterCutoff: 1200 },
+    reverb: 0.35,
+    noise: { gain: 0.01, filterCutoff: 900 },
   },
   {
-    id: "contradictions",
-    title: "Contradictions",
-    mood: "Uneasy · Detuned · Arc III",
-    root: 58.27, // A♯1 — slightly sharp against the Deep Blue's A1
-    harmonics: [1, 1.06, 1.5, 2.83, 4.24],
-    wave: "triangle",
-    lfo: 0.11,
-    filterCutoff: 900,
-    detuneSpread: 15,
-    lfoDepth: 0.5,
-    reverb: 0.4,
-    noise: { gain: 0.02, filterCutoff: 2000 },
+    id: "aether-resonance",
+    title: "Aether Resonance",
+    mood: "Shimmering · Arc III–IV",
+    root: 58.27, // A#1 / Bb1
+    harmonics: [1, 1.333, 1.5, 2, 2.667, 3],
+    wave: "sine",
+    lfo: 0.08,
+    filterCutoff: 1400,
+    detuneSpread: 5,
+    lfoDepth: 0.35,
+    reverb: 0.55,
   },
   {
     id: "cosmic-drift",
     title: "Cosmic Drift",
-    mood: "Cinematic · Vast · Arc V–VI",
-    root: 41.2, // E1 — deep, vast
-    harmonics: [1, 1.5, 2, 3, 4, 6],
+    mood: "Cinematic Void · Arc V–VI",
+    root: 41.2, // E1
+    harmonics: [1, 1.5, 2, 3, 4, 5],
     wave: "sine",
     lfo: 0.04,
     filterCutoff: 1200,
     detuneSpread: 3,
     lfoDepth: 0.3,
-    reverb: 0.6,
+    reverb: 0.5,
   },
   {
     id: "the-lullaby",
-    title: "The Lullaby",
-    mood: "Ethereal · Melancholic · Arc VII",
+    title: "The Forgotten Lullaby",
+    mood: "Ethereal Echoes · Arc VII",
     root: 73.42, // D2
-    harmonics: [1, 1.2, 1.5, 2, 3],
+    harmonics: [1, 1.2, 1.5, 1.8, 2, 2.4],
     wave: "triangle",
-    lfo: 0.12,
-    filterCutoff: 1500,
-    detuneSpread: 5,
-    lfoDepth: 0.45,
-    reverb: 0.55,
+    lfo: 0.09,
+    filterCutoff: 1600,
+    detuneSpread: 4,
+    lfoDepth: 0.4,
+    reverb: 0.6,
   },
 ];

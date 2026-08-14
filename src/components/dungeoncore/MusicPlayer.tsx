@@ -6,15 +6,15 @@ import { SOUNDSCAPES, type Soundscape } from "@/lib/dungeoncore/soundscapes";
 /**
  * MusicPlayer — generative ambient soundscape engine using the Web Audio API.
  *
- * No external audio files. Each soundscape is synthesized from layered
- * oscillators with per-harmonic lowpass filtering and LFO amplitude
- * modulation, routed through a master compressor/limiter and convolver
- * reverb for warmth, clarity, and spatial depth.
+ * Synthesized in real-time from layered oscillators with per-harmonic lowpass
+ * filtering and LFO amplitude modulation, routed through a normalized convolver
+ * reverb and master dynamics compressor for lush, cinematic spatial depth.
  *
- * KEY ENHANCEMENTS:
- * - Robust AudioContext lifecycle handling (resumes on user interaction, recreates if closed).
- * - Smooth crossfade track switching (fade-out old + fade-in new) without interruptions or leaks.
- * - Clean master volume gain staging to prevent volume compounding.
+ * KEY FEATURES:
+ * - 6 distinct, crystal-clear soundscapes without distortion or digital clipping.
+ * - Calibrated gain staging for rich audibility across all playback devices.
+ * - Smooth crossfade track switching and direct track selection.
+ * - Robust AudioContext lifecycle handling.
  */
 
 interface ActiveNodes {
@@ -29,7 +29,7 @@ interface ActiveNodes {
   noiseFilter?: BiquadFilterNode;
 }
 
-/** Generate a short noise buffer for the texture bed. */
+/** Generate a short noise buffer for the atmospheric texture bed. */
 function createNoiseBuffer(ctx: AudioContext): AudioBuffer {
   const len = Math.floor(ctx.sampleRate * 2);
   const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -40,15 +40,19 @@ function createNoiseBuffer(ctx: AudioContext): AudioBuffer {
   return buf;
 }
 
-/** Generate a convolver impulse response for reverb (exponential decay). */
+/**
+ * Generate a normalized convolver impulse response for reverb (exponential decay).
+ * Scaled with an attenuation coefficient to prevent convolver gain blowout/distortion.
+ */
 function createImpulseResponse(ctx: AudioContext, duration: number, decay: number): AudioBuffer {
   const rate = ctx.sampleRate;
   const len = Math.max(1, Math.floor(rate * duration));
   const impulse = ctx.createBuffer(2, len, rate);
+  const scale = 0.075; // Attenuation to prevent digital clipping in ConvolverNode
   for (let ch = 0; ch < 2; ch++) {
     const data = impulse.getChannelData(ch);
     for (let i = 0; i < len; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay) * scale;
     }
   }
   return impulse;
@@ -57,7 +61,7 @@ function createImpulseResponse(ctx: AudioContext, duration: number, decay: numbe
 export function MusicPlayer() {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(0.3);
+  const [volume, setVolume] = useState(0.5);
   const [expanded, setExpanded] = useState(false);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -91,44 +95,43 @@ export function MusicPlayer() {
     return ctx;
   }, []);
 
-  /** Lazily create the shared master chain (compressor + reverb). */
+  /** Lazily create the shared master chain (reverb + compressor + output gain). */
   const getMasterChain = useCallback(() => {
     const ctx = getAudioContext();
     if (!ctx) return null;
     if (masterChainRef.current) return masterChainRef.current;
 
     const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -12;
-    compressor.knee.value = 6;
-    compressor.ratio.value = 4;
-    compressor.attack.value = 0.01;
-    compressor.release.value = 0.25;
+    compressor.threshold.value = -8;
+    compressor.knee.value = 8;
+    compressor.ratio.value = 3;
+    compressor.attack.value = 0.02;
+    compressor.release.value = 0.2;
 
     const reverb = ctx.createConvolver();
-    reverb.buffer = createImpulseResponse(ctx, 3.5, 2.5);
+    reverb.buffer = createImpulseResponse(ctx, 3.2, 2.4);
 
     const reverbGain = ctx.createGain();
-    reverbGain.gain.value = 0.5;
+    reverbGain.gain.value = 0.4;
 
     const dryGain = ctx.createGain();
-    dryGain.gain.value = 1;
+    dryGain.gain.value = 0.9;
 
     const output = ctx.createGain();
     output.gain.value = volume;
 
-    // Routing: soundscape master → [dry → output] + [reverb → reverbGain → output]
-    //                             → compressor → destination
-    output.connect(compressor);
-    compressor.connect(ctx.destination);
+    // Routing: soundscape master -> dry + reverb -> output -> compressor -> destination
+    dryGain.connect(output);
     reverb.connect(reverbGain);
     reverbGain.connect(output);
-    dryGain.connect(output);
+    output.connect(compressor);
+    compressor.connect(ctx.destination);
 
     masterChainRef.current = { compressor, reverb, reverbGain, dryGain, output };
     return masterChainRef.current;
   }, [getAudioContext, volume]);
 
-  /** Fade out and stop the currently active soundscape nodes. */
+  /** Fade out and cleanly disconnect active soundscape nodes. */
   const fadeOutNodes = useCallback((nodes: ActiveNodes, fadeSeconds: number) => {
     const ctx = audioCtxRef.current;
     if (!ctx || ctx.state === "closed") return;
@@ -172,13 +175,13 @@ export function MusicPlayer() {
       const now = ctx.currentTime;
       const master = ctx.createGain();
       master.gain.setValueAtTime(0.0001, now);
-      master.gain.linearRampToValueAtTime(1.0, now + 1.5);
+      master.gain.linearRampToValueAtTime(1.0, now + 1.2);
 
-      // Connect this soundscape's master to the shared dry + reverb sends
+      // Connect this soundscape's master to dry + reverb sends
       master.connect(chain.dryGain);
       master.connect(chain.reverb);
 
-      // Apply this soundscape's reverb send amount smoothly
+      // Apply soundscape reverb send amount smoothly
       chain.reverbGain.gain.cancelScheduledValues(now);
       chain.reverbGain.gain.setValueAtTime(chain.reverbGain.gain.value, now);
       chain.reverbGain.gain.linearRampToValueAtTime(sc.reverb, now + 0.5);
@@ -192,29 +195,34 @@ export function MusicPlayer() {
       sc.harmonics.forEach((h, i) => {
         const freq = sc.root * h;
 
-        // Per-harmonic lowpass filter for warmth
+        // Per-harmonic lowpass filter for warmth & clarity
         const f = ctx.createBiquadFilter();
         f.type = "lowpass";
         f.frequency.value = sc.filterCutoff;
-        f.Q.value = 0.7;
+        f.Q.value = 0.6;
 
         const o = ctx.createOscillator();
         o.type = sc.wave;
         o.frequency.value = freq;
-        // Spread detune symmetrically for chorusing / unease
-        const detuneAmt = sc.detuneSpread > 0
-          ? (i - (sc.harmonics.length - 1) / 2) * (sc.detuneSpread / Math.max(1, sc.harmonics.length - 1)) * 2
-          : 0;
+
+        // Gentle stereo-width detuning
+        const detuneAmt =
+          sc.detuneSpread > 0
+            ? (i - (sc.harmonics.length - 1) / 2) *
+              (sc.detuneSpread / Math.max(1, sc.harmonics.length - 1)) *
+              2
+            : 0;
         o.detune.value = detuneAmt;
 
         const g = ctx.createGain();
-        const baseGain = 0.3 / (i + 1);
+        // Calibrated gain staging: rich harmonic body across all speakers
+        const baseGain = 0.35 / (1 + i * 0.45);
         g.gain.value = baseGain;
 
-        // LFO for slow amplitude modulation
+        // LFO for slow ambient breathing modulation
         const l = ctx.createOscillator();
         l.type = "sine";
-        l.frequency.value = sc.lfo * (1 + i * 0.3);
+        l.frequency.value = sc.lfo * (1 + i * 0.25);
         const lfoGain = ctx.createGain();
         lfoGain.gain.value = baseGain * sc.lfoDepth;
         l.connect(lfoGain);
@@ -233,7 +241,7 @@ export function MusicPlayer() {
         filter.push(f);
       });
 
-      // Optional noise bed for texture
+      // Optional subtle noise bed for atmosphere
       let noiseSource: AudioBufferSourceNode | undefined;
       let noiseGain: GainNode | undefined;
       let noiseFilter: BiquadFilterNode | undefined;
@@ -252,21 +260,35 @@ export function MusicPlayer() {
         noiseSource.start();
       }
 
-      nodesRef.current = { osc, gain, lfo, lfoGains, filter, master, noiseSource, noiseGain, noiseFilter };
+      nodesRef.current = {
+        osc,
+        gain,
+        lfo,
+        lfoGains,
+        filter,
+        master,
+        noiseSource,
+        noiseGain,
+        noiseFilter,
+      };
     },
     [getAudioContext, getMasterChain, fadeOutNodes]
   );
 
-  /** Stop everything (used by pause button and unmount). */
+  /** Stop playback cleanly */
   const stopAll = useCallback(() => {
     const nodes = nodesRef.current;
     if (nodes) {
-      fadeOutNodes(nodes, 1.0);
+      fadeOutNodes(nodes, 0.8);
       nodesRef.current = null;
     }
   }, [fadeOutNodes]);
 
-  const togglePlay = useCallback(() => {
+  const togglePlay = useCallback(async () => {
+    const ctx = getAudioContext();
+    if (ctx && ctx.state === "suspended") {
+      await ctx.resume();
+    }
     if (playing) {
       stopAll();
       setPlaying(false);
@@ -274,62 +296,88 @@ export function MusicPlayer() {
       startSoundscape(current);
       setPlaying(true);
     }
-  }, [playing, current, startSoundscape, stopAll]);
+  }, [playing, current, getAudioContext, startSoundscape, stopAll]);
 
-  /**
-   * Switch track with crossfade.
-   * When playing: fade out old (0.6s), change index, auto-start effect fades in new track.
-   * When not playing: change index silently.
-   */
+  /** Switch track by offset */
   const switchTrack = useCallback(
-    (direction: number) => {
-      const newIdx =
-        (currentIdx + direction + SOUNDSCAPES.length) % SOUNDSCAPES.length;
+    async (direction: number) => {
+      const ctx = getAudioContext();
+      if (ctx && ctx.state === "suspended") {
+        await ctx.resume();
+      }
+      const newIdx = (currentIdx + direction + SOUNDSCAPES.length) % SOUNDSCAPES.length;
       if (!playing) {
         setCurrentIdx(newIdx);
         return;
       }
       const oldNodes = nodesRef.current;
       if (oldNodes) {
-        fadeOutNodes(oldNodes, 0.6);
+        fadeOutNodes(oldNodes, 0.5);
         nodesRef.current = null;
       }
       setCurrentIdx(newIdx);
     },
-    [playing, currentIdx, fadeOutNodes]
+    [playing, currentIdx, getAudioContext, fadeOutNodes]
+  );
+
+  /** Select a specific track directly */
+  const selectTrack = useCallback(
+    async (idx: number) => {
+      if (idx === currentIdx && playing) return;
+      const ctx = getAudioContext();
+      if (ctx && ctx.state === "suspended") {
+        await ctx.resume();
+      }
+      if (!playing) {
+        setCurrentIdx(idx);
+        return;
+      }
+      const oldNodes = nodesRef.current;
+      if (oldNodes) {
+        fadeOutNodes(oldNodes, 0.5);
+        nodesRef.current = null;
+      }
+      setCurrentIdx(idx);
+    },
+    [currentIdx, playing, getAudioContext, fadeOutNodes]
   );
 
   const playingRef = useRef(playing);
   const startRef = useRef(startSoundscape);
-  useEffect(() => { playingRef.current = playing; }, [playing]);
-  useEffect(() => { startRef.current = startSoundscape; }, [startSoundscape]);
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
+  useEffect(() => {
+    startRef.current = startSoundscape;
+  }, [startSoundscape]);
 
   /* Auto-start when currentIdx changes and we're playing (crossfade in). */
   useEffect(() => {
     if (!playingRef.current || !current) return;
-    const t = window.setTimeout(
-      () => startRef.current(current),
-      80
-    );
+    const t = window.setTimeout(() => startRef.current(current), 80);
     return () => window.clearTimeout(t);
   }, [currentIdx, current]);
 
-  /* Volume change — update the master chain output gain smoothly. */
+  /* Volume change — smoothly update master output gain */
   useEffect(() => {
     const chain = masterChainRef.current;
     if (chain && audioCtxRef.current && audioCtxRef.current.state !== "closed") {
       const now = audioCtxRef.current.currentTime;
       chain.output.gain.cancelScheduledValues(now);
-      chain.output.gain.setTargetAtTime(volume, now, 0.1);
+      chain.output.gain.setTargetAtTime(volume, now, 0.08);
     }
   }, [volume]);
 
-  /* Cleanup on unmount. */
+  /* Cleanup on unmount */
   useEffect(() => {
     return () => {
       stopAll();
       if (audioCtxRef.current) {
-        try { audioCtxRef.current.close(); } catch { /* ignore */ }
+        try {
+          audioCtxRef.current.close();
+        } catch {
+          /* ignore */
+        }
       }
     };
   }, [stopAll]);
@@ -340,9 +388,15 @@ export function MusicPlayer() {
         className="music-player__toggle"
         onClick={() => setExpanded((v) => !v)}
         aria-label={expanded ? "Collapse music player" : "Expand music player"}
+        title={expanded ? "Collapse soundscapes" : "Open ambient soundscapes"}
       >
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M5 3v10l4-2 4 2V3H5z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+          <path
+            d="M5 3v10l4-2 4 2V3H5z"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
       {expanded && (
@@ -351,14 +405,39 @@ export function MusicPlayer() {
             <div className="music-player__title">{current?.title}</div>
             <div className="music-player__mood">{current?.mood}</div>
           </div>
+
+          <div className="music-player__tracks" role="tablist" aria-label="Soundscape tracks">
+            {SOUNDSCAPES.map((sc, i) => (
+              <button
+                key={sc.id}
+                className={`music-player__track-pill${i === currentIdx ? " active" : ""}`}
+                onClick={() => selectTrack(i)}
+                aria-label={`Select ${sc.title}`}
+                title={sc.title}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </div>
+
           <div className="music-player__controls">
-            <button onClick={() => switchTrack(-1)} aria-label="Previous track" className="music-player__btn">
+            <button
+              onClick={() => switchTrack(-1)}
+              aria-label="Previous track"
+              className="music-player__btn"
+              title="Previous soundscape"
+            >
               <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M11 3L5 8l6 5V3z" fill="currentColor" />
                 <rect x="3" y="3" width="1.5" height="10" fill="currentColor" />
               </svg>
             </button>
-            <button onClick={togglePlay} aria-label={playing ? "Pause" : "Play"} className="music-player__btn music-player__btn--play">
+            <button
+              onClick={togglePlay}
+              aria-label={playing ? "Pause" : "Play"}
+              className="music-player__btn music-player__btn--play"
+              title={playing ? "Pause" : "Play"}
+            >
               {playing ? (
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <rect x="4" y="3" width="3" height="10" fill="currentColor" />
@@ -370,23 +449,47 @@ export function MusicPlayer() {
                 </svg>
               )}
             </button>
-            <button onClick={() => switchTrack(1)} aria-label="Next track" className="music-player__btn">
+            <button
+              onClick={() => switchTrack(1)}
+              aria-label="Next track"
+              className="music-player__btn"
+              title="Next soundscape"
+            >
               <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M5 3v10l6-5-6-5z" fill="currentColor" />
                 <rect x="11.5" y="3" width="1.5" height="10" fill="currentColor" />
               </svg>
             </button>
           </div>
-          <input
-            type="range"
-            min="0"
-            max="0.6"
-            step="0.02"
-            value={volume}
-            onChange={(e) => setVolume(parseFloat(e.target.value))}
-            className="music-player__volume"
-            aria-label="Volume"
-          />
+
+          <div className="music-player__volume-row">
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+              className="music-player__vol-icon"
+            >
+              <path
+                d="M3 6v4h3l4 3V3L6 6H3zM13 5a5 5 0 010 6"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+              />
+            </svg>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value={volume}
+              onChange={(e) => setVolume(parseFloat(e.target.value))}
+              className="music-player__volume"
+              aria-label="Volume"
+              title={`Volume: ${Math.round(volume * 100)}%`}
+            />
+          </div>
         </div>
       )}
     </div>

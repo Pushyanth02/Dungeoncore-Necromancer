@@ -2419,7 +2419,7 @@ img {
 }
 
 /* =========================================================
-   BOOT OVERLAY
+   BOOT OVERLAY (LANDING PAGE)
 ========================================================= */
 .boot {
   position: fixed;
@@ -2429,54 +2429,133 @@ img {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: flex-start;
-  padding: 6vh 8vw;
+  align-items: center;
+  text-align: center;
+  padding: clamp(16px, 2.5vh, 32px) clamp(16px, 3.5vw, 32px);
+  min-height: 100vh;
+  min-height: 100dvh;
   font-family: var(--font-serif);
   color: var(--bone-dim);
-  transition: opacity var(--t-slow) var(--ease);
+  transition: opacity 0.8s var(--ease), filter 0.8s var(--ease), transform 0.8s var(--ease);
+  overflow-y: auto;
+  overflow-x: hidden;
+  user-select: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.boot::-webkit-scrollbar {
+  display: none;
 }
 
 .boot.hide {
   opacity: 0;
+  filter: blur(8px);
+  transform: scale(1.03);
   pointer-events: none;
 }
 
+.boot__bg-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(720px, 90vw);
+  height: min(540px, 75vh);
+  background: radial-gradient(circle at center, rgba(201, 169, 97, 0.14) 0%, rgba(95, 216, 255, 0.05) 45%, transparent 70%);
+  filter: blur(44px);
+  pointer-events: none;
+  z-index: 0;
+  animation: bootAuraPulse 6s ease-in-out infinite alternate;
+}
+
+.boot__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  width: 100%;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.8vh, 18px);
+}
+
 .boot__emblem {
-  margin-bottom: var(--sp-6);
+  margin-bottom: 0;
   display: flex;
   justify-content: center;
   align-items: center;
-  animation: bootEmblemPulse 3s ease-in-out infinite alternate;
+  animation: bootEmblemFloat 4s ease-in-out infinite alternate;
 }
 
 .boot__icon-img {
-  width: 68px;
-  height: 68px;
-  border-radius: 16px;
-  box-shadow: 0 0 28px rgba(201, 169, 97, 0.35), 0 0 54px rgba(95, 216, 255, 0.15);
+  width: clamp(52px, 6.8vh, 66px);
+  height: clamp(52px, 6.8vh, 66px);
+  border-radius: clamp(12px, 1.6vh, 16px);
+  box-shadow: 0 0 28px rgba(201, 169, 97, 0.38), 0 0 54px rgba(95, 216, 255, 0.18);
   border: 1px solid var(--gold-dim);
 }
 
-@keyframes bootEmblemPulse {
+@keyframes bootEmblemFloat {
   0% {
-    transform: scale(0.96);
-    filter: drop-shadow(0 0 10px rgba(201, 169, 97, 0.3));
+    transform: translateY(0) scale(0.98);
+    filter: drop-shadow(0 0 10px rgba(201, 169, 97, 0.35));
   }
   100% {
-    transform: scale(1.03);
-    filter: drop-shadow(0 0 24px rgba(201, 169, 97, 0.6));
+    transform: translateY(-4px) scale(1.02);
+    filter: drop-shadow(0 0 24px rgba(201, 169, 97, 0.65));
   }
+}
+
+@keyframes bootAuraPulse {
+  0% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  100% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+.boot__content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(2px, 0.6vh, 6px);
 }
 
 .boot__line {
   white-space: pre-wrap;
-  font-size: clamp(1.0625rem, 2.2vw, 1.375rem);
-  letter-spacing: 0.01em;
-  margin: 6px 0;
-  line-height: 1.7;
+  font-size: clamp(0.9375rem, min(1.5vw, 1.9vh), 1.1875rem);
+  letter-spacing: 0.012em;
+  margin: 0;
+  line-height: clamp(1.45, 2.1vh, 1.65);
   text-shadow: 0 0 12px var(--cyan-glow);
   font-style: italic;
-  max-width: 640px;
+  max-width: 620px;
+  text-align: center;
+}
+
+.boot__line.animate-fade-in {
+  animation: bootLineFadeIn 0.45s var(--ease-out) forwards;
+}
+
+@keyframes bootLineFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
 }
 
 .boot__line .ok {
@@ -2489,45 +2568,61 @@ img {
 
 .boot__cursor {
   display: inline-block;
-  width: 8px;
-  height: 14px;
+  width: 7px;
+  height: 13px;
   background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
   animation: blink 1s steps(1) infinite;
-  vertical-align: -2px;
-  margin-left: 2px;
+  vertical-align: -1px;
+  margin-left: 3px;
 }
 
 /* "Enter the archive" prompt — appears after all lines are shown */
 .boot__enter {
-  margin-top: var(--sp-8);
-  display: flex;
+  margin-top: clamp(6px, 1.5vh, 16px);
+  display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--sp-2);
-  animation: bootEnterPulse 2.5s ease-in-out infinite;
+  gap: clamp(3px, 0.6vh, 6px);
+  cursor: pointer;
+  padding: clamp(5px, 1vh, 8px) clamp(12px, 1.8vw, 18px);
+  border-radius: var(--r-md);
+  background: rgba(201, 169, 97, 0.06);
+  border: 1px solid rgba(201, 169, 97, 0.2);
+  animation: bootEnterPulse 2.5s ease-in-out infinite, bootLineFadeIn 0.5s var(--ease-out) forwards;
+  transition: transform var(--t-fast), background var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.boot__enter:hover {
+  transform: translateY(-2px) scale(1.03);
+  background: rgba(201, 169, 97, 0.14);
+  border-color: var(--cyan);
+  box-shadow: 0 0 18px rgba(201, 169, 97, 0.25);
 }
 
 .boot__enter-text {
   font-family: var(--font-display);
-  font-size: 14px;
-  letter-spacing: 0.2em;
+  font-size: clamp(11px, 1.4vh, 12.5px);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
   color: var(--cyan);
-  text-shadow: 0 0 16px var(--cyan-glow);
+  text-shadow: 0 0 14px var(--cyan-glow);
 }
 
-.boot__enter svg {
+.boot__enter-arrow {
   color: var(--cyan);
   animation: bootArrow 2s ease-in-out infinite;
 }
 
 @keyframes bootEnterPulse {
-  0%, 100% { opacity: 0.6; }
+  0%, 100% { opacity: 0.75; }
   50% { opacity: 1; }
 }
 
 @keyframes bootArrow {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(4px); }
+  50% { transform: translateY(3px); }
 }
 
 /* =========================================================
@@ -4129,7 +4224,7 @@ a,
 }
 
 .music-player.expanded {
-  max-width: 360px;
+  max-width: 440px;
 }
 
 .music-player__toggle {
@@ -4162,7 +4257,7 @@ a,
 
 .music-player__info {
   flex: 1;
-  min-width: 0;
+  min-width: 80px;
 }
 
 .music-player__title {
@@ -4176,11 +4271,48 @@ a,
 
 .music-player__mood {
   font-size: 9px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--ink-dim);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.music-player__tracks {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.music-player__track-pill {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all var(--t-fast);
+  padding: 0;
+}
+
+.music-player__track-pill:hover {
+  color: var(--bone);
+  border-color: var(--border-bright);
+  background: var(--surface-3);
+}
+
+.music-player__track-pill.active {
+  color: var(--void);
+  background: var(--cyan);
+  border-color: var(--cyan);
+  font-weight: 600;
+  box-shadow: 0 0 8px var(--cyan-glow);
 }
 
 .music-player__controls {
@@ -4191,8 +4323,8 @@ a,
 }
 
 .music-player__btn {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   background: transparent;
   border: none;
   color: var(--ink);
@@ -4210,13 +4342,25 @@ a,
 }
 
 .music-player__btn--play {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   color: var(--cyan);
 }
 
+.music-player__volume-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.music-player__vol-icon {
+  color: var(--ink-dim);
+  flex: 0 0 auto;
+}
+
 .music-player__volume {
-  width: 50px;
+  width: 44px;
   height: 3px;
   -webkit-appearance: none;
   appearance: none;
@@ -4235,6 +4379,7 @@ a,
   border-radius: 50%;
   background: var(--cyan);
   cursor: pointer;
+  box-shadow: 0 0 6px var(--cyan-glow);
 }
 
 .music-player__volume::-moz-range-thumb {
@@ -4244,6 +4389,7 @@ a,
   background: var(--cyan);
   cursor: pointer;
   border: none;
+  box-shadow: 0 0 6px var(--cyan-glow);
 }
 
 /* =========================================================
@@ -4503,6 +4649,34 @@ a,
 
   .stability__value {
     font-size: 10px;
+  }
+
+  .music-player {
+    left: var(--sp-3);
+    bottom: calc(var(--sp-4) + env(safe-area-inset-bottom));
+  }
+
+  .music-player.expanded {
+    max-width: calc(100vw - 24px);
+  }
+
+  .boot {
+    padding: 3vh 16px;
+  }
+
+  .boot__emblem {
+    margin-bottom: var(--sp-4);
+  }
+
+  .boot__icon-img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .boot__line {
+    font-size: clamp(0.95rem, 3.8vw, 1.2rem);
+    line-height: 1.65;
+    margin: 6px 0;
   }
 }
 
