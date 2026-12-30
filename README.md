@@ -1,4 +1,14 @@
-# Dungeoncore Necromancer — Serialized Novel Platform
+[![Dungeoncore Necromancer — Cycle 27,072](docs/heartbeat.svg)](https://pushyanth02.github.io/Dungeoncore-Necromancer/)
+
+**[Open the library](https://pushyanth02.github.io/Dungeoncore-Necromancer/)** · [Read chapter one](https://pushyanth02.github.io/Dungeoncore-Necromancer/read/01/) · [Download v1](https://github.com/Pushyanth02/Dungeoncore-Necromancer/releases/tag/v1)
+
+> I am the dark between the stones. I am the stones.
+
+A dungeon wakes to the sound of a blue heartbeat. Five strangers descend with lanterns. To them, this is a place to explore. To the dungeon, every step is a wound.
+
+## What’s in v1
+
+Explore seven illustrated arcs across **3 full chapters and 60 outlines**. Bookmark chapters, resume your last reading position or switch on a soundscape. Your library stays in your browser.
 
 [![Deploy to GitHub Pages](https://github.com/Pushyanth02/Dungeoncore-Necromancer/actions/workflows/deploy.yml/badge.svg)](https://github.com/Pushyanth02/Dungeoncore-Necromancer/actions/workflows/deploy.yml)
 [![CI](https://github.com/Pushyanth02/Dungeoncore-Necromancer/actions/workflows/ci.yml/badge.svg)](https://github.com/Pushyanth02/Dungeoncore-Necromancer/actions/workflows/ci.yml)
@@ -8,10 +18,6 @@
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-4.3.3-38bdf8?logo=tailwindcss)](https://tailwindcss.com/)
 [![Bun](https://img.shields.io/badge/Bun-1.3.14-fbf0df?logo=bun)](https://bun.sh/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
-
-A serialized-novel reading platform and narrative world engine built with Next.js 16 (App Router) and Web Audio synthesis. **Seven arcs. Sixty-three chapters. One truth, buried under twenty-seven thousand loops.**
-
-The reader begins where the protagonist awakens — an animal consciousness trapped in a subterranean core that is also its own body — and the interface itself evolves as the story deepens from dungeon-management dark fantasy into cosmic existential tragedy.
 
 The cover takes its blue sun from the first chapter and its five lantern bearers from the second. The cover, journal and three doors are AI-generated illustrations in a limited woodcut palette. Each arc has a separate editable SVG in `public/art/`. The emblem echoes the reflections beneath the sun.
 

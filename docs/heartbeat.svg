@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" width="1000" height="250" role="img" aria-labelledby="title">
+  <title id="title">Dungeoncore Necromancer — A blue heartbeat beneath the stone</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .wave { animation: ripple 6s ease-out infinite; transform-origin: 787px 108px }
+      .echo { animation-delay: -3s }
+      .sun { animation: pulse 3s ease-in-out infinite }
+    }
+    @keyframes ripple { from {transform:scale(.4);opacity:.95} to {transform:scale(1.65);opacity:0} }
+    @keyframes pulse { 50% {opacity:.55} }
+  </style>
+  <rect width="1000" height="250" rx="12" fill="#080f19"/>
+  <g fill="none" stroke="#39627b">
+    <circle cx="787" cy="108" r="95" class="wave"/>
+    <circle cx="787" cy="108" r="95" class="wave echo"/>
+    <circle cx="787" cy="108" r="52" stroke-dasharray="2 5"/>
+    <path d="M541 171Q627 162 695 97T866 22L1000 3M570 175Q631 170 704 104T873 29L1000 9M1000 53Q905 72 880 123T816 177M1000 61Q911 81 889 128T836 177"/>
+  </g>
+  <circle class="sun" cx="787" cy="108" r="34" fill="#b5ebf1"/>
+  <path fill="#080f19" d="M550 179H1000V250H550Z"/>
+  <path stroke="#548aa4" d="M548 179H984M645 189h120m52 0h127M703 202h65m59 0h48M732 216h94"/>
+  <path stroke="#b5ebf1" stroke-width="3" d="M755 179h68m-58 10h43m-37 13h45m-40 14h19"/>
+  <text x="52" y="56" fill="#9bcad5" font-family="monospace" font-size="15" letter-spacing="4">CYCLE 27,072  /  V1</text>
+  <g font-family="Georgia,serif" font-size="70" font-weight="bold">
+    <text x="48" y="129" fill="#f6eddb">Dungeoncore</text>
+    <text x="48" y="204" fill="#eac487">Necromancer</text>
+  </g>
+</svg>
