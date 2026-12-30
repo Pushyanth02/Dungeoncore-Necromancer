@@ -143,6 +143,7 @@ test("the cover and all seven distinct arc illustrations load", async ({ page })
   await expect(images).toHaveCount(8);
   for (const img of await images.all()) {
     await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
     await img.evaluate((node: HTMLImageElement) => node.decode());
   }
   const sources = await images.evaluateAll(nodes => nodes.map(n => (n as HTMLImageElement).currentSrc));
