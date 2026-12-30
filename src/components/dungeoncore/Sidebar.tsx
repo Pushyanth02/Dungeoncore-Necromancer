@@ -3,6 +3,7 @@
 import { asset } from "@/lib/asset";
 import { ARCS, CH, SIDEBAR_HEADER, SIDEBAR_SECTIONS } from "@/lib/story-data";
 import type { Chapter } from "@/lib/story-data";
+import { useMediaQuery } from "@/lib/dungeoncore/hooks";
 import { useDc } from "@/lib/dungeoncore/store";
 import { pad } from "@/lib/dungeoncore/utils";
 import { ProgressRing } from "./ProgressRing";
@@ -26,6 +27,7 @@ export function Sidebar({
   sidebarRef: React.RefObject<HTMLElement | null>;
   activeChRef: React.RefObject<HTMLButtonElement | null>;
 }) {
+  const small = useMediaQuery("(max-width: 767px)");
   const section = useDc((s) => s.section);
   const ch = useDc((s) => s.ch);
   const openArcs = useDc((s) => s.openArcs);
@@ -51,6 +53,7 @@ export function Sidebar({
       <nav
         className={`sidebar${mobileOpen ? " open" : ""}`}
         ref={sidebarRef}
+        inert={small && !mobileOpen}
         role={mobileOpen ? "dialog" : undefined}
         aria-modal={mobileOpen ? "true" : undefined}
         aria-label={mobileOpen ? "Archive navigation menu" : "Archive navigation"}
@@ -86,7 +89,7 @@ export function Sidebar({
           </div>
           <ProgressRing pct={progressPct} />
         </div>
-        {SIDEBAR_SECTIONS.map((s) => (
+        {mobileOpen && SIDEBAR_SECTIONS.map((s) => (
           <button
             key={s.id}
             className={`navitem${section === s.id ? " active" : ""}`}
@@ -127,7 +130,7 @@ export function Sidebar({
                 >
                   <span className="car" aria-hidden="true">▸</span>
                   <span className="an">{arc.n}</span>
-                  <span>{arc.t}</span>
+                  <span>{ai < 3 ? arc.t : arc.s}</span>
                 </button>
                 <div className="tree__chapters">
                   {chapters.map(({ c, idx }) => {

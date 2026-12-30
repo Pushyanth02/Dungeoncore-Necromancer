@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { ARCS, CH, CHAPTER_BADGES } from "@/lib/story-data";
 import type { Chapter, ProseBlock } from "@/lib/story-data";
 import { useDc, type ReadingSettings } from "@/lib/dungeoncore/store";
+import { chapterUrl } from "@/lib/dungeoncore/navigation";
 import { pad, prefersReduced, vibrate } from "@/lib/dungeoncore/utils";
 
 /** ProseBody — renders the blocks of a prose-mode chapter, with a mini-TOC of memory blocks. */
@@ -71,7 +72,6 @@ function TreatBody({ c }: { c: Chapter }) {
   const [beatsExpanded, setBeatsExpanded] = useState(false);
   const BEAT_PREVIEW = 3;
   const allBeats = c.beats!;
-  const visibleBeats = beatsExpanded ? allBeats : allBeats.slice(0, BEAT_PREVIEW);
   const hiddenCount = allBeats.length - BEAT_PREVIEW;
   return (
     <div className="treat">
@@ -80,8 +80,8 @@ function TreatBody({ c }: { c: Chapter }) {
         <div className="tcard">
           <div className="tcard__label">KEY BEATS &amp; PLANTED SEEDS</div>
           <ul>
-            {visibleBeats.map((b, i) => (
-              <li key={i} dangerouslySetInnerHTML={{ __html: b }} />
+            {allBeats.map((b, i) => (
+              <li key={i} className={i >= BEAT_PREVIEW && !beatsExpanded ? "extra-beat" : undefined} dangerouslySetInnerHTML={{ __html: b }} />
             ))}
           </ul>
           {hiddenCount > 0 && (
@@ -90,7 +90,7 @@ function TreatBody({ c }: { c: Chapter }) {
               onClick={() => setBeatsExpanded((v) => !v)}
               aria-expanded={beatsExpanded}
             >
-              {beatsExpanded ? "▲ SHOW LESS" : `▼ SHOW ${hiddenCount} MORE BEATS`}
+              {beatsExpanded ? "▲ SHOW LESS" : `▼ SHOW ${hiddenCount} MORE BEAT${hiddenCount === 1 ? "" : "S"}`}
             </button>
           )}
         </div>
@@ -139,7 +139,7 @@ function ChapterNav({ ch }: { ch: number }) {
         disabled={!next}
         onClick={() => openChapter(ch + 1)}
       >
-        <span className="dir">NEXT →</span>
+        <span className="dir">{next && next.mode === "treat" && CH[ch].mode === "prose" ? "NEXT · OUTLINE →" : "NEXT →"}</span>
         <span className="ttl">{next ? next.title : "—"}</span>
       </button>
     </nav>
@@ -161,29 +161,33 @@ export function ManuscriptView() {
 
   const c = CH[ch];
   const arc = ARCS[c.arc];
+  const anchor = useDc(s => s.anchors[ch]);
+  const [fallback, setFallback] = useState("");
   const bookmarked = bookmarks.includes(ch);
   const isRead = readChapters.includes(ch);
   const chProgress = chProgressMap[ch] ?? 0;
 
   const onResume = () => {
     const frac = chProgressMap[ch] ?? 0;
-    const h = document.documentElement.scrollHeight - window.innerHeight;
-    window.scrollTo({
-      top: Math.max(0, Math.min(h, frac * h)),
-      behavior: prefersReduced() ? "auto" : "smooth",
-    });
     setResumeVisible(false);
+    requestAnimationFrame(() => {
+      const block = anchor && /^\d+$/.test(anchor)
+        ? document.querySelector<HTMLElement>(`[data-block="${anchor}"]`) : null;
+      const height = document.documentElement.scrollHeight - innerHeight;
+      window.scrollTo({ top: block ? block.getBoundingClientRect().top + scrollY - 95 : frac * height, behavior: "instant" });
+    });
   };
 
-  const onShare = () => {
-    vibrate(10);
-    const url = `${window.location.origin}${window.location.pathname}#ch=${ch + 1}`;
+  const onShare = async () => {
+    const url = new URL(chapterUrl(ch), window.location.origin).href;
     try {
-      navigator.clipboard?.writeText(url);
+      await navigator.clipboard.writeText(url);
+      setFallback("");
+      setAnnounce(`Link to chapter ${ch + 1} copied to clipboard`);
     } catch {
-      /* ignore */
+      setFallback(url);
+      setAnnounce("Copy the selected chapter link manually");
     }
-    setAnnounce(`Link to chapter ${ch + 1} copied to clipboard`);
   };
 
   const onPrintChapter = () => {
@@ -198,22 +202,10 @@ export function ManuscriptView() {
   };
 
   return (
-    <div className="view" key={ch}>
-      <div className="breadcrumb">
-        <span>ARC {arc.n}</span>
-        <span className="sep" aria-hidden="true">/</span>
-        <span>CHAPTER {pad(c.n)}</span>
-        <span className="sep" aria-hidden="true">/</span>
-        <span className="cur">{c.title}</span>
-      </div>
+    <div className="view reading" key={ch}>
       <div className="ms">
-        <div className="ms__arc">
-          {arc.t} · {arc.s}
-        </div>
-        <div className="ms__num">
-          CHAPTER {pad(c.n)} / {pad(CH.length)}
-        </div>
-        <div style={{ display: "flex", alignItems: "flex-start", gap: "var(--sp-3)" }}>
+        <div className="ms__num">ARC {arc.n} &nbsp; / &nbsp; CHAPTER {pad(c.n)} / {pad(CH.length)}</div>
+        <div className="chapter-toolbar">
           <h1 className="ms__title" style={{ flex: 1 }}>{c.title}</h1>
           <button
             className="read-btn"
@@ -258,6 +250,8 @@ export function ManuscriptView() {
             </svg>
           </button>
         </div>
+        {fallback.endsWith(chapterUrl(ch)) &&
+          <input aria-label="Chapter link" readOnly value={fallback} onFocus={e=>e.target.select()} ref={el=> { if(el) el.select(); }} />}
         <div className="ms__badges">
           <span className={`badge ${c.mode === "prose" ? "badge--prose" : "badge--treat"}`}>
             {c.mode === "prose" ? CHAPTER_BADGES.prose : CHAPTER_BADGES.treat}
@@ -292,6 +286,8 @@ export function ManuscriptView() {
       ) : (
         <TreatBody c={c} />
       )}
+      {c.mode === "prose" && CH[ch+1]?.mode === "treat" &&
+        <p className="outline-note">You’ve reached the end of the published prose. Chapter {ch+2} continues as an outline and reveals future events.</p>}
       <ChapterNav ch={ch} />
     </div>
   );

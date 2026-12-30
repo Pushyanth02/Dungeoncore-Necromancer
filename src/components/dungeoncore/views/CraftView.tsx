@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { asset } from "@/lib/asset";
+import { useMemo, useState } from "react";
 import {
   FS,
   POSTCRED,
@@ -20,7 +20,9 @@ import { TabbedView } from "../TabbedView";
 /** ForeshadowView — filterable registry of planted clues and payoffs. */
 export function ForeshadowView() {
   const m = VIEW_META.foreshadow;
+  const target = useDc(s => s.entryId);
   const [filter, setFilter] = useState("");
+  if (target?.startsWith("clue-") && filter) setFilter("");
   const filtered = useMemo(
     () => FS.filter((row) => !filter || row.some((cell) => fuzzy(filter, cell))),
     [filter]
@@ -31,18 +33,8 @@ export function ForeshadowView() {
       <SectionHead tag={m.tag} title={m.title} sub={m.sub} />
       <div className="rule" />
       <div className="art-gallery">
-        <FadeImg
-          className="art-gallery__img"
-          src="/art/foreshadow-shard.png"
-          alt="A crystalline shard embedded in ancient stone, glowing with faint blue veins — concept art representing the foreshadowing threads."
-          loading="lazy"
-        />
-        <FadeImg
-          className="art-gallery__img"
-          src="/art/foreshadow-journal.png"
-          alt="An old weathered journal with ghostly blue light emanating from the text — concept art representing the archive of clues."
-          loading="lazy"
-        />
+        <FadeImg className="art-gallery__img" src="/art/evidence.webp"
+          alt="A splinter of blue glass beside a journal of tally marks and floor plans." loading="lazy" />
       </div>
       <div className="fs__filter">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -88,7 +80,7 @@ export function ForeshadowView() {
               </tr>
             ) : (
               filtered.map((row, i) => (
-                <tr key={i}>
+                <tr key={i} id={`clue-${FS.indexOf(row)}`} tabIndex={-1}>
                   <td className="pl" data-l="PLANTED">{row[0]}</td>
                   <td data-l="CLUE">{row[1]}</td>
                   <td className="po" data-l="PAYOFF">{row[2]}</td>
@@ -112,18 +104,8 @@ export function VectorsView() {
       <SectionHead tag={m.tag} title={m.title} sub={m.sub} />
       <div className="rule" />
       <div className="art-gallery">
-        <FadeImg
-          className="art-gallery__img"
-          src="/art/vectors-doors.png"
-          alt="Three massive stone doors standing in a void of stars — concept art representing the three terminal vectors."
-          loading="lazy"
-        />
-        <FadeImg
-          className="art-gallery__img"
-          src="/art/vectors-merge.png"
-          alt="A lone figure at the edge of a cosmic abyss, looking into a spiral galaxy shaped like a heart — concept art representing the Merge."
-          loading="lazy"
-        />
+        <FadeImg className="art-gallery__img" src="/art/thresholds.webp"
+          alt="A figure faces three doors opening onto a wave, a spiral galaxy and a windswept tree." loading="lazy" />
       </div>
       <div className="vecgrid">
         {VEC.map((v, i) => (

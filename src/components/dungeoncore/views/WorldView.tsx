@@ -96,7 +96,7 @@ export function ChronoView() {
               {era.vector && <span className="era__vector">→ {era.vector}</span>}
             </div>
             {era.evts.map((e, i) => (
-              <div className={`evt${e.key ? " evt--key" : ""}`} key={i}>
+              <div id={`event-${ei}-${i}`} tabIndex={-1} className={`evt${e.key ? " evt--key" : ""}`} key={i}>
                 <div className="evt__year">{e.y}</div>
                 <div className="evt__title">{e.t}</div>
                 <div className="evt__desc">{e.d}</div>
@@ -135,7 +135,7 @@ export function FactionsView() {
           return (
             <div className={`fac${open ? " open" : ""}`} key={fi}>
               <button
-                className="fac__head"
+                id={`faction-${fi}`} className="fac__head"
                 onClick={() => toggleFac(fi)}
                 aria-expanded={open}
               >
@@ -195,7 +195,7 @@ export function AntagView() {
       <SectionHead tag={m.tag} title={m.title} sub={m.sub} />
       <div className="rule" />
       {ANT.map((a, i) => (
-        <div className="ant" key={i}>
+        <div id={`antagonist-${i}`} tabIndex={-1} className="ant" key={i}>
           <div className="ant__name">{a.n}</div>
           <div className="ant__ep">{a.ep}</div>
           <div className="ant__ill">{a.ill}</div>

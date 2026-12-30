@@ -32,10 +32,13 @@
 /** Image URLs used throughout the interface. */
 export interface StoryImages {
   core: string;
-  shard: string;
-  gate: string;
-  caravan: string;
+  lantern: string;
   room: string;
+  archive: string;
+  banner: string;
+  gate: string;
+  garden: string;
+  shard: string;
 }
 
 /** Arc metadata (one of seven arcs). */
@@ -244,27 +247,30 @@ export interface ViewMeta {
 // =========================================================
 
 export const IMG: StoryImages = {
-  core:"/art/arc-core.png",
-  shard:"/art/arc-shard.png",
-  gate:"/art/arc-gate.png",
-  caravan:"/art/arc-caravan.png",
-  room:"/art/arc-room.png"
+  core: "/art/arc-core.svg",
+  lantern: "/art/arc-lantern.svg",
+  room: "/art/arc-room.svg",
+  archive: "/art/arc-archive.svg",
+  banner: "/art/arc-banner.svg",
+  gate: "/art/arc-gate.svg",
+  garden: "/art/arc-garden.svg",
+  shard: "/art/chronite.svg"
 };
 
 export const ARCS: Arc[] = [
   {n:"I",t:"DUNGEON SURVIVAL",s:"Ch. 01–10",img:IMG.core,
    d:"The story opens exactly where the protagonist experiences the world: an animal consciousness in a dark place that is also its body. No cosmic horror. No timeline mechanics. Only a classic dungeon-management fantasy played completely straight — territory, traps, monsters, evolution, invading heroes — threaded with inconsistencies so small the reader files them away. The reader should believe, fully, that they are reading a base-builder."},
-  {n:"II",t:"THE OUTSIDE WORLD",s:"Ch. 11–20",img:IMG.caravan,
+  {n:"II",t:"THE OUTSIDE WORLD",s:"Ch. 11–20",img:IMG.lantern,
    d:"The world presses against the door. Factions arrive, each carrying a different fragment of a truth none of them hold whole. The dungeon begins to mean something other than a fortress. The first classic fantasy boss falls here — and his dying words are the first thread the genre cannot recover."},
   {n:"III",t:"CONTRADICTIONS",s:"Ch. 21–29",img:IMG.room,
    d:"Reality stops making sense. Impossible memories, contradictory history, people remembering different worlds, time behaving wrong. The reader begins to question the page itself. The dungeon's own architecture starts confessing. A second boss reveals that the walls are made of something that once bled."},
-  {n:"IV",t:"THE GREAT INVESTIGATION",s:"Ch. 30–39",img:IMG.gate,
+  {n:"IV",t:"THE GREAT INVESTIGATION",s:"Ch. 30–39",img:IMG.archive,
    d:"The animal becomes a mind, and the mind becomes a question. Elias stops merely defending and begins to dig — into the dungeon, into the factions, into the white corridors beneath the dark. Every answer opens a door that should have stayed shut. A third boss reframes the entire base as a slaughterhouse with a library attached."},
-  {n:"V",t:"THE TRUTH BEHIND THE HEROES",s:"Ch. 40–47",img:IMG.caravan,
+  {n:"V",t:"THE TRUTH BEHIND THE HEROES",s:"Ch. 40–47",img:IMG.banner,
    d:"The great inversion. The heroes are refugees. The siege is a migration. The banners were sewn by children. The dungeon they believed was evil was the only structure that still held a heartbeat. This revelation is delivered not as data but as arithmetic done with the hands — and it should devastate both Elias and the reader."},
   {n:"VI",t:"PROJECT GATE",s:"Ch. 48–55",img:IMG.gate,
    d:"The scientific truth, discovered as archaeology — never dumped, only walked through. The Threshold Array. The chair with the small straps. The volunteer form. The first core, chained to the foundation, who has been waiting 27,071 cycles to say one name. The mirror of black glass. The arithmetic of the goodbye."},
-  {n:"VII",t:"THE ELIAS VOSS REVELATION",s:"Ch. 56–63",img:IMG.shard,
+  {n:"VII",t:"THE ELIAS VOSS REVELATION",s:"Ch. 56–63",img:IMG.garden,
    d:"The emotional summit. The monster, the dungeon, the scientist, the savior, the executioner, the victim — revealed as one man's catastrophic grief, made architectural. The lullaby completes its circuit. The three doors stand open. And the loop, cosmological and patient, hums on into the next cycle — while something in a garden, very quietly, hums back."}
 ];
 
@@ -1106,7 +1112,7 @@ export const OVERVIEW: OverviewData = {
   },
   reconstructionTag: "The Reading Platform",
   reconstructionTitle: "DUNGEONCORE NECROMANCER",
-  reconstructionSub: "Seven arcs. Sixty-three chapters. One truth, buried under twenty-seven thousand loops. This is the complete novel — a dungeon-management fantasy that deepens, chapter by chapter, into a cosmic tragedy about memory, grief, and a man who became a place. Read in sequence. The dark will teach you what it knows.",
+  reconstructionSub: "Seven arcs. Sixty-three chapters. One truth, buried under twenty-seven thousand loops. This is a serialized manuscript with prose and outlines — a dungeon-management fantasy that deepens, chapter by chapter, into a cosmic tragedy about memory, grief, and a man who became a place. Read in sequence. The dark will teach you what it knows.",
   noteBox: "<b>Reading order.</b> Begin with the Manuscript. Read the chapters in sequence. The codex sections that follow — Chronology, Factions, Antagonists, Foreshadowing, Vectors — are the <i>architecture beneath the prose</i>. They contain full spoilers by nature. Consult them after reading, or to study the machinery; do not let them precede the experience they were built to protect.",
   principlesTag: "Principles of the Rewrite",
   principles: [
@@ -1141,7 +1147,7 @@ export const VIEW_META: Record<string, ViewMeta> = {
   overview: {
     tag: "The Reading Platform",
     title: "DUNGEONCORE NECROMANCER",
-    sub: "Seven arcs. Sixty-three chapters. One truth, buried under twenty-seven thousand loops. This is the complete novel — a dungeon-management fantasy that deepens, chapter by chapter, into a cosmic tragedy about memory, grief, and a man who became a place. Read in sequence. The dark will teach you what it knows."
+    sub: "Seven arcs. Sixty-three chapters. One truth, buried under twenty-seven thousand loops. This is a serialized manuscript with prose and outlines — a dungeon-management fantasy that deepens, chapter by chapter, into a cosmic tragedy about memory, grief, and a man who became a place. Read in sequence. The dark will teach you what it knows."
   },
   manuscript: {
     tag: "The Manuscript",
@@ -1280,7 +1286,7 @@ export const EASTER_EGGS: EasterEgg[] = [
     name: "COSMIC MODE",
     glyph: "◆",
     trigger: "Press the Konami code: ↑ ↑ ↓ ↓ ← → ← → B A",
-    mobileTrigger: "Tap the TRY button below — or enter the swipe pattern: up, up, down, down, left, right, left, right, then tap B and A on screen.",
+    mobileTrigger: "Tap the Try it now button below.",
     effect: "A full-screen cosmic overlay materializes — drifting stars, the hum of the loop, and a message from beyond the 27,073rd cycle.",
     reveal: "THE LOOP HUMS ON. 27,073 CYCLES. AND STILL, THE SONG."
   },
@@ -1288,8 +1294,8 @@ export const EASTER_EGGS: EasterEgg[] = [
     id: "glyph",
     name: "THE CORE REMEMBERS",
     glyph: "◉",
-    trigger: "Click the glowing cyan glyph in the top bar 7 times.",
-    mobileTrigger: "Tap the glowing cyan circle next to the title 7 times. Countdown hints appear after the 4th tap.",
+    trigger: "Click the gold core emblem in the top bar 7 times.",
+    mobileTrigger: "Tap the gold core emblem next to the title 7 times. Countdown hints appear after the 4th tap.",
     effect: "The core speaks. A gold-bordered message appears, revealing that the dungeon has been counting your touches — and has known your shape far longer than you have known its.",
     reveal: "You have pressed the heart seven times. It knows your shape now. It has known it, perhaps, for twenty-seven thousand and seventy-two cycles."
   },
@@ -1306,9 +1312,9 @@ export const EASTER_EGGS: EasterEgg[] = [
     id: "stability",
     name: "REALITY DECAY",
     glyph: "▼",
-    trigger: "Navigate through the chapters. The REALITY_STABILITY metric in the top bar decays from 100% to 0% as you progress.",
+    trigger: "Navigate through the chapters. The stability reading in the footer decays from 100% to 0% as you progress.",
     mobileTrigger: "Same as desktop — swipe left/right on the manuscript to navigate chapters, or tap chapters in the sidebar tree.",
-    effect: "The stability value shifts color — green (stable) to gold (fraying) to red (critical, pulsing). The footer's cycle counter tracks your descent: CYCLE_27072.001 through .063.",
+    effect: "The stability value shifts color — green (stable) to gold (fraying) to red (critical, pulsing). The footer tracks your chapter within Cycle 27,072.",
     reveal: "Reality is a function of reading. The further you go, the less of it remains."
   }
 ];

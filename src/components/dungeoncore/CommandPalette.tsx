@@ -3,13 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
 import { ARCS, CH } from "@/lib/story-data";
-import { useDc } from "@/lib/dungeoncore/store";
+import { useDc, useDcStore } from "@/lib/dungeoncore/store";
 import { useFocusTrap } from "@/lib/dungeoncore/hooks";
 import {
   buildSearchIndex,
   GROUP_LABELS,
   search,
-  type SearchGroup,
   type SearchResult,
 } from "@/lib/dungeoncore/search";
 
@@ -25,11 +24,13 @@ import {
  */
 export function CommandPalette() {
   const [query, setQuery] = useState("");
+  const [excerpts, setExcerpts] = useState(false);
   const [sel, setSel] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
+  const store = useDcStore();
   const goSection = useDc((s) => s.goSection);
   const openChapter = useDc((s) => s.openChapter);
   const setCmdkOpen = useDc((s) => s.setCmdkOpen);
@@ -46,27 +47,33 @@ export function CommandPalette() {
   // Filter + group results whenever the query changes.
   const results = useMemo(() => search(query, index), [query, index]);
 
-  // Reset selection to the first result when the query changes.
-  useEffect(() => {
-    setSel(0);
-  }, [query]);
-
   // Scroll the selected item into view.
   useEffect(() => {
     const item = listRef.current?.querySelectorAll<HTMLElement>(".cmdk-item")[sel];
     item?.scrollIntoView({ block: "nearest" });
-  }, [sel]);
+  }, [sel, query]);
 
   const choose = (r: SearchResult) => {
     if (r.group === "chapter" && r.chapterIdx !== undefined) {
       openChapter(r.chapterIdx);
     } else {
+      if (r.entryId) {
+        const { openFacs } = store.getState();
+        const fi = r.factionIndex;
+        store.setState({
+          ...(r.target === "world" && { worldTab: r.group === "faction" ? "factions" : r.group === "antagonist" ? "antag" : "chrono" }),
+          ...(r.target === "craft" && { craftTab: "foreshadow" }),
+          ...(fi !== undefined && !openFacs.includes(fi) && { openFacs: [...openFacs, fi] }),
+          entryId: r.entryId, spoilers: true,
+        });
+      }
       goSection(r.target);
     }
     setCmdkOpen(false);
   };
 
   const onKey = (e: React.KeyboardEvent) => {
+    if (!results.length) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setSel((s) => Math.min(results.length - 1, s + 1));
@@ -80,17 +87,7 @@ export function CommandPalette() {
     }
   };
 
-  // Track group boundaries so we can render group headers.
-  let prevGroup: SearchGroup | null = null;
-  let flatIdx = -1;
-
-  // Total result count + breakdown for the footer.
   const total = results.length;
-  const groupCounts: Partial<Record<SearchGroup, number>> = {};
-  for (const r of results) {
-    groupCounts[r.group] = (groupCounts[r.group] || 0) + 1;
-  }
-  const hasMore = total > 0 && query.trim().length > 0;
 
   return (
     <div
@@ -115,11 +112,15 @@ export function CommandPalette() {
             className="cmdk-input"
             placeholder="Search the archive — chapters, factions, chronology, antagonists, foreshadow…"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { setQuery(e.target.value); setSel(0); }}
             onKeyDown={onKey}
             aria-label="Search query"
           />
         </div>
+        <label className="excerpt-option">
+          <input type="checkbox" checked={excerpts} onChange={e => setExcerpts(e.target.checked)} />
+          Show excerpts (includes spoilers)
+        </label>
         <div className="cmdk-list" ref={listRef}>
           {!query.trim() && (
             <div className="cmdk-hint">
@@ -148,24 +149,22 @@ export function CommandPalette() {
           {query.trim() && total === 0 && (
             <div className="cmdk-empty">No matches in the archive.</div>
           )}
-          {results.map((r) => {
-            flatIdx++;
-            const showGroupHeader = r.group !== prevGroup;
-            prevGroup = r.group;
+          {results.map((r, flatIdx) => {
+            const showGroupHeader = r.group !== results[flatIdx - 1]?.group;
             const isSelected = flatIdx === sel;
             return (
-              <div key={`${r.group}-${flatIdx}`}>
+              <div key={r.entryId ?? r.title}>
                 {showGroupHeader && (
-                  <div className="cmdk-group">{GROUP_LABELS[r.group]}</div>
+                  <div className="cmdk-group">{GROUP_LABELS[r.group]}{r.entryId ? " · Opens spoilers" : ""}</div>
                 )}
                 <button
-                  className={`cmdk-item${isSelected ? " selected" : ""}${r.snippet ? " cmdk-item--has-snippet" : ""}`}
+                  className={`cmdk-item${isSelected ? " selected" : ""}${excerpts && r.snippet ? " cmdk-item--has-snippet" : ""}`}
                   onClick={() => choose(r)}
-                  onMouseEnter={() => setSel(flatIdx)}
+                  onMouseMove={() => setSel(flatIdx)}
                 >
                   <span className="cmdk-item__main">
                     <span className="cmdk-item__title">{r.title}</span>
-                    {r.snippet && (
+                    {excerpts && r.snippet && (
                       <span className="cmdk-item__snippet">{r.snippet}</span>
                     )}
                   </span>
@@ -183,7 +182,7 @@ export function CommandPalette() {
           <span><span className="k">↑↓</span> navigate</span>
           <span><span className="k">↵</span> select</span>
           <span><span className="k">esc</span> close</span>
-          {hasMore && (
+          {total > 0 && (
             <span className="cmdk-foot__count">{total} results</span>
           )}
         </div>

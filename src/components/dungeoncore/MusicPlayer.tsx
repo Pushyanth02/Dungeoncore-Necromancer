@@ -74,6 +74,27 @@ export function MusicPlayer() {
     output: GainNode;
   } | null>(null);
 
+  const player = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!expanded) return;
+    function closeOutside(event: Event) {
+      if (event.target instanceof Node && !player.current?.contains(event.target)) setExpanded(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setExpanded(false);
+        player.current?.querySelector("button")?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [expanded]);
   const current = SOUNDSCAPES[currentIdx];
 
   /** Ensure AudioContext is initialized and active */
@@ -275,8 +296,11 @@ export function MusicPlayer() {
     [getAudioContext, getMasterChain, fadeOutNodes]
   );
 
+  const pendingStart = useRef<number | undefined>(undefined);
+
   /** Stop playback cleanly */
   const stopAll = useCallback(() => {
+    window.clearTimeout(pendingStart.current);
     const nodes = nodesRef.current;
     if (nodes) {
       fadeOutNodes(nodes, 0.8);
@@ -354,8 +378,10 @@ export function MusicPlayer() {
   /* Auto-start when currentIdx changes and we're playing (crossfade in). */
   useEffect(() => {
     if (!playingRef.current || !current) return;
-    const t = window.setTimeout(() => startRef.current(current), 80);
-    return () => window.clearTimeout(t);
+    pendingStart.current = window.setTimeout(() => {
+      if (playingRef.current) startRef.current(current);
+    }, 80);
+    return () => window.clearTimeout(pendingStart.current);
   }, [currentIdx, current]);
 
   /* Volume change — smoothly update master output gain */
@@ -383,16 +409,16 @@ export function MusicPlayer() {
   }, [stopAll]);
 
   return (
-    <div className={`music-player${expanded ? " expanded" : ""}`}>
+    <div ref={player} className={`music-player${expanded ? " expanded" : ""}`}>
       <button
-        className="music-player__toggle"
+        className="music-player__toggle" aria-expanded={expanded}
         onClick={() => setExpanded((v) => !v)}
         aria-label={expanded ? "Collapse music player" : "Expand music player"}
         title={expanded ? "Collapse soundscapes" : "Open ambient soundscapes"}
       >
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path
-            d="M5 3v10l4-2 4 2V3H5z"
+            d="M2 6v4M5 3v10M8 1v14M11 4v8M14 6v4"
             stroke="currentColor"
             strokeWidth="1.3"
             strokeLinejoin="round"
@@ -406,13 +432,13 @@ export function MusicPlayer() {
             <div className="music-player__mood">{current?.mood}</div>
           </div>
 
-          <div className="music-player__tracks" role="tablist" aria-label="Soundscape tracks">
+          <div className="music-player__tracks" role="group" aria-label="Soundscape tracks">
             {SOUNDSCAPES.map((sc, i) => (
               <button
                 key={sc.id}
                 className={`music-player__track-pill${i === currentIdx ? " active" : ""}`}
                 onClick={() => selectTrack(i)}
-                aria-label={`Select ${sc.title}`}
+                aria-pressed={i === currentIdx} aria-label={`Select ${sc.title}`}
                 title={sc.title}
               >
                 {i + 1}
@@ -439,12 +465,12 @@ export function MusicPlayer() {
               title={playing ? "Pause" : "Play"}
             >
               {playing ? (
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <rect x="4" y="3" width="3" height="10" fill="currentColor" />
                   <rect x="9" y="3" width="3" height="10" fill="currentColor" />
                 </svg>
               ) : (
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M4 3v10l9-5L4 3z" fill="currentColor" />
                 </svg>
               )}

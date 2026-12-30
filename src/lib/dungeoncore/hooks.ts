@@ -21,6 +21,8 @@ export function useFocusTrap(
     const selector =
       'a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex="-1"])';
 
+    const previous = document.activeElement;
+    node.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
     const handleKey = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return;
       const focusables = Array.from(
@@ -39,7 +41,12 @@ export function useFocusTrap(
     };
 
     node.addEventListener("keydown", handleKey);
-    return () => node.removeEventListener("keydown", handleKey);
+    return () => {
+      node.removeEventListener("keydown", handleKey);
+      if (previous instanceof HTMLElement && previous.isConnected && !previous.closest("[inert]")) {
+        previous.focus({ preventScroll: true });
+      }
+    };
   }, [ref, active]);
 }
 

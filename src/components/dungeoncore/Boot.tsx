@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "@/lib/dungeoncore/hooks";
 import { asset } from "@/lib/asset";
 import { BOOT } from "@/lib/story-data";
 import { prefersReduced } from "@/lib/dungeoncore/utils";
@@ -12,6 +13,8 @@ import { prefersReduced } from "@/lib/dungeoncore/utils";
  * Fully honors prefers-reduced-motion.
  */
 export function Boot({ onDone }: { onDone: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useFocusTrap(ref, true);
   const [count, setCount] = useState(0);
   const [hide, setHide] = useState(false);
   const [allShown, setAllShown] = useState(false);
@@ -50,22 +53,18 @@ export function Boot({ onDone }: { onDone: () => void }) {
   }, []);
 
   const dismiss = useCallback(() => {
-    if (!allShown) {
-      /* finish typing instantly, then wait for next click or dismiss */
-      timers.current.forEach((t) => window.clearTimeout(t));
-      setCount(BOOT.length);
-      setAllShown(true);
-      return;
-    }
-    timers.current.forEach((t) => window.clearTimeout(t));
+    if (hide) return;
+    timers.current.forEach(window.clearTimeout);
     setHide(true);
-    window.setTimeout(() => doneRef.current(), 700);
-  }, [allShown]);
+    timers.current.push(window.setTimeout(() => doneRef.current(), prefersReduced() ? 0 : 400));
+  }, [hide]);
 
   return (
     <div
       className={`boot${hide ? " hide" : ""}`}
-      role="dialog"
+      ref={ref}
+      role="dialog" aria-modal="true"
+      onKeyDown={e => { if (e.key === "Escape") dismiss(); }}
       aria-label="Opening sequence — click to continue"
       onClick={dismiss}
     >
@@ -94,9 +93,8 @@ export function Boot({ onDone }: { onDone: () => void }) {
             />
           ))}
         </div>
-        {allShown && (
-          <div className="boot__enter" tabIndex={0} role="button" aria-label="Enter the archive">
-            <span className="boot__enter-text">Enter the archive</span>
+        <button className="boot__enter">
+            <span className="boot__enter-text">{allShown ? "Enter the archive" : "Skip opening"}</span>
             <svg
               width="18"
               height="18"
@@ -113,8 +111,7 @@ export function Boot({ onDone }: { onDone: () => void }) {
                 strokeLinejoin="round"
               />
             </svg>
-          </div>
-        )}
+        </button>
       </div>
     </div>
   );

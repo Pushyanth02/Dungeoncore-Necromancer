@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Literata, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import "./reader.css";
 import { asset } from "@/lib/asset";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 

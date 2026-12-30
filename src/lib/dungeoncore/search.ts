@@ -39,6 +39,8 @@ export interface SearchResult {
   chapterIdx?: number;
   /** Which top-level section to navigate to when this result is chosen. */
   target: SectionId;
+  entryId?: string;
+  factionIndex?: number;
 }
 
 export const GROUP_LABELS: Record<SearchGroup, string> = {
@@ -71,7 +73,7 @@ function chapterText(idx: number): string {
     }
   } else {
     if (c.syn) parts.push(c.syn);
-    if (c.beats) parts.push(...c.beats);
+    if (c.beats) parts.push(...c.beats.map(stripHtml));
     if (c.frag) c.frag.forEach((f) => parts.push(f.label + " " + f.x));
     if (c.reg) parts.push(c.reg);
   }
@@ -124,7 +126,7 @@ export function buildSearchIndex(): SearchResult[] {
   }
 
   // Factions
-  FAC.forEach((f) => {
+  FAC.forEach((f, fi) => {
     const parts = [f.n, f.p];
     f.rows.forEach((r) => parts.push(r[0] + " " + stripHtml(r[1])));
     f.rel.forEach((r) => parts.push(r[0] + " " + r[1]));
@@ -133,6 +135,7 @@ export function buildSearchIndex(): SearchResult[] {
     const text = parts.join(" \n ");
     results.push({
       group: "faction",
+      entryId: `faction-${fi}`, factionIndex: fi,
       title: f.n,
       snippet: text,
       target: "world",
@@ -140,11 +143,12 @@ export function buildSearchIndex(): SearchResult[] {
   });
 
   // Chronology events
-  CHRONO.forEach((era) => {
-    era.evts.forEach((e) => {
+  CHRONO.forEach((era, ei) => {
+    era.evts.forEach((e, i) => {
       const text = [e.y, e.t, e.d, e.echo || "", e.foreshadow || ""].join(" \n ");
       results.push({
         group: "chronology",
+        entryId: `event-${ei}-${i}`,
         title: `${era.era} — ${e.y}: ${e.t}`,
         snippet: text,
         target: "world",
@@ -153,10 +157,11 @@ export function buildSearchIndex(): SearchResult[] {
   });
 
   // Antagonists
-  ANT.forEach((a) => {
+  ANT.forEach((a, i) => {
     const text = [a.n, a.ep, a.ill, a.twist, stripHtml(a.hum), a.echo || "", a.foreshadow || ""].join(" \n ");
     results.push({
       group: "antagonist",
+      entryId: `antagonist-${i}`,
       title: a.n,
       snippet: text,
       target: "world",
@@ -168,6 +173,7 @@ export function buildSearchIndex(): SearchResult[] {
     const text = row.join(" \n ");
     results.push({
       group: "foreshadow",
+      entryId: `clue-${i}`,
       title: `Foreshadow ${i + 1}: ${row[0]}`,
       snippet: text,
       target: "craft",
@@ -185,35 +191,30 @@ export function search(query: string, index: SearchResult[]): SearchResult[] {
   const q = query.trim();
   if (!q) return [];
 
-  const byGroup: Record<SearchGroup, SearchResult[]> = {
-    section: [],
-    chapter: [],
-    faction: [],
-    chronology: [],
-    antagonist: [],
-    foreshadow: [],
-  };
-
-  for (const r of index) {
-    // Sections match on title only; everything else matches on title + snippet.
-    const haystack = r.snippet ? `${r.title} ${r.snippet}` : r.title;
-    if (!fuzzy(q, haystack)) continue;
-    const capped = byGroup[r.group];
-    if (capped.length >= GROUP_CAPS[r.group]) continue;
-    capped.push({
-      ...r,
-      snippet: r.snippet ? makeSnippet(r.snippet, q) : undefined,
-    });
+  const term = q.toLowerCase();
+  const number = term.match(/^(?:ch(?:apter)?\.?\s*)?0*(\d+)$/);
+  const groups = new Map<SearchGroup, { item: SearchResult; score: number }[]>();
+  for (const item of index) {
+    const title = (item.chapterIdx === undefined ? item.title : CH[item.chapterIdx].title).toLowerCase();
+    const body = item.snippet?.toLowerCase() ?? "";
+    let score: number;
+    if (number && item.chapterIdx === Number(number[1]) - 1) score = 0;
+    else if (title === term || item.title.toLowerCase() === term) score = 1;
+    else if (title.startsWith(term)) score = 2;
+    else if (title.includes(term)) score = 3;
+    else if (body.includes(term)) score = 4;
+    else if (fuzzy(term, title)) score = 5;
+    else continue;
+    const group = groups.get(item.group) ?? [];
+    group.push({ item, score });
+    groups.set(item.group, group);
   }
-
-  // Flatten in display order: sections → chapters → factions → chronology → antagonists → foreshadow
-  const order: SearchGroup[] = [
-    "section",
-    "chapter",
-    "faction",
-    "chronology",
-    "antagonist",
-    "foreshadow",
-  ];
-  return order.flatMap((g) => byGroup[g]);
+  // Keep headings contiguous, but surface the strongest group first.
+  return [...groups.values()]
+    .map(group => group.sort((a, b) => a.score - b.score))
+    .sort((a, b) => a[0].score - b[0].score)
+    .flatMap(group => group.slice(0, GROUP_CAPS[group[0].item.group]).map(({ item }) => ({
+      ...item,
+      snippet: item.snippet ? makeSnippet(item.snippet, q) : undefined,
+    })));
 }

@@ -7,8 +7,8 @@ export function ProgressRing({ pct }: { pct: number }) {
     <div
       className="progress-ring"
       role="img"
-      aria-label={`Reading progress: ${Math.round(pct * 100)} percent of chapters started`}
-      title={`${Math.round(pct * 100)}% of chapters started`}
+      aria-label={`Reading progress: ${Math.round(pct * 100)} percent of chapters marked as read`}
+      title={`${Math.round(pct * 100)}% of chapters marked as read`}
     >
       <svg width="40" height="40" viewBox="0 0 40 40">
         <circle className="progress-ring__track" cx="20" cy="20" r={r} />

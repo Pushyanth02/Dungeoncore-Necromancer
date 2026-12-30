@@ -1,22 +1,9 @@
-/**
- * dungeoncore/store.ts
- *
- * Central Zustand store for the Dungeoncore Necromancer reading platform.
- *
- * Replaces the original component's ~30 useState calls and ~12 separate
- * localStorage-persistence effects with a single store that:
- *   - centralizes all UI state (no props drilling)
- *   - auto-persists the chosen slice to localStorage
- *   - uses skipHydration to avoid SSR/CSR hydration mismatches
- *     (rehydrated explicitly in <DungeoncoreApp/> on mount; the boot
- *     overlay hides any pre-hydration default state)
- */
 "use client";
 
-import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
+import { createContext, useContext } from "react";
+import { createStore, useStore } from "zustand";
 import { FONT_SCALE, REALITY_STABILITY } from "@/lib/story-data";
-import type { Chapter, SectionId } from "@/lib/story-data";
+import type { SectionId } from "@/lib/story-data";
 import { CH } from "@/lib/story-data";
 
 // Re-export SectionId so consumers can import it from the store as before.
@@ -33,16 +20,12 @@ export interface ReadingSettings {
   lineHeight: LineHeight;
 }
 
-/** All valid section ids — used to sanitize rehydrated persisted state. */
-const VALID_SECTIONS: readonly SectionId[] = [
-  "overview",
-  "manuscript",
-  "world",
-  "craft",
-  "easter",
-];
-
-interface DcState {
+export interface DcState {
+  spoilers: boolean;
+  entryId: string | null;
+  sessionOnly: boolean;
+  lastChapter: number | null;
+  anchors: Record<number, string>;
   /* ---------- persisted ---------- */
   section: SectionId;
   ch: number;
@@ -90,7 +73,7 @@ interface DcState {
   toggleFac: (i: number) => void;
   ensureArcOpen: (i: number) => void;
   toggleBookmark: (i: number) => void;
-  setChProgress: (ch: number, frac: number) => void;
+  setChProgress: (ch: number, frac: number, anchor?: string) => void;
   toggleRead: (i: number) => void;
   setResumeVisible: (v: boolean) => void;
   setAnnounce: (s: string) => void;
@@ -116,12 +99,16 @@ interface DcState {
 const toggleInArray = (arr: number[], i: number): number[] =>
   arr.includes(i) ? arr.filter((x) => x !== i) : [...arr, i];
 
-export const useDc = create<DcState>()(
-  persist(
-    (set) => ({
+export const createReader = (initialChapter?: number) =>
+  createStore<DcState>()((set) => ({
+      sessionOnly: false,
+      spoilers: false,
+      entryId: null,
+      anchors: {},
+      lastChapter: null,
       /* ---------- persisted defaults ---------- */
-      section: "overview",
-      ch: 0,
+      section: initialChapter === undefined ? "overview" : "manuscript",
+      ch: initialChapter ?? 0,
       fontScale: FONT_SCALE.initial,
       bookmarks: [],
       chProgressMap: {},
@@ -134,14 +121,14 @@ export const useDc = create<DcState>()(
       theme: "dark",
 
       /* ---------- ephemeral defaults ---------- */
-      booted: false,
+      booted: true,
       stability: REALITY_STABILITY.initial,
       flash: false,
       mobileOpen: false,
       cmdkOpen: false,
       progress: 0,
       showBackToTop: false,
-      openArcs: [0],
+      openArcs: [CH[initialChapter ?? 0].arc],
       openFacs: [0],
       resumeVisible: false,
       announce: "",
@@ -188,8 +175,9 @@ export const useDc = create<DcState>()(
         })),
       toggleBookmark: (i) =>
         set((s) => ({ bookmarks: toggleInArray(s.bookmarks, i) })),
-      setChProgress: (ch, frac) =>
+      setChProgress: (ch, frac, anchor = "") =>
         set((s) => ({
+          anchors: s.anchors[ch] === anchor ? s.anchors : { ...s.anchors, [ch]: anchor },
           chProgressMap:
             s.chProgressMap[ch] === frac
               ? s.chProgressMap
@@ -223,7 +211,8 @@ export const useDc = create<DcState>()(
       /* ---------- composite actions ---------- */
       openChapter: (i) =>
         set((s) => {
-          const ai = CH[i]?.arc ?? 0;
+          if (!CH[i]) return s;
+          const ai = CH[i].arc;
           return {
             ch: i,
             section: "manuscript",
@@ -237,97 +226,17 @@ export const useDc = create<DcState>()(
         }),
       goSection: (s2) =>
         set({ section: s2, mobileOpen: false, cmdkOpen: false }),
-    }),
-    {
-      name: "dungeoncore-store",
-      version: 1,
-      storage: createJSONStorage(() => localStorage),
-      // Only persist this slice; the rest is ephemeral UI state.
-      partialize: (s) => ({
-        section: s.section,
-        ch: s.ch,
-        fontScale: s.fontScale,
-        bookmarks: s.bookmarks,
-        chProgressMap: s.chProgressMap,
-        readChapters: s.readChapters,
-        settings: s.settings,
-        theme: s.theme,
-      }),
-      // Sanitize rehydrated values (mirrors the original's defensive parsing).
-      merge: (persisted, current) => {
-        const p = (persisted as Partial<DcState>) ?? {};
-        return {
-          ...current,
-          ...p,
-          section:
-            typeof p.section === "string" &&
-            (VALID_SECTIONS as readonly string[]).includes(p.section)
-              ? (p.section as SectionId)
-              : current.section,
-          ch:
-            typeof p.ch === "number"
-              ? Math.max(0, Math.min(CH.length - 1, p.ch))
-              : current.ch,
-          fontScale:
-            typeof p.fontScale === "number"
-              ? Math.max(
-                  FONT_SCALE.min,
-                  Math.min(FONT_SCALE.max, p.fontScale)
-                )
-              : current.fontScale,
-          bookmarks: Array.isArray(p.bookmarks)
-            ? p.bookmarks.filter(
-                (x): x is number =>
-                  typeof x === "number" && x >= 0 && x < CH.length
-              )
-            : current.bookmarks,
-          chProgressMap:
-            p.chProgressMap && typeof p.chProgressMap === "object"
-              ? (p.chProgressMap as Record<number, number>)
-              : current.chProgressMap,
-          readChapters: Array.isArray(p.readChapters)
-            ? p.readChapters.filter(
-                (x): x is number =>
-                  typeof x === "number" && x >= 0 && x < CH.length
-              )
-            : current.readChapters,
-          settings: p.settings
-            ? {
-                fontFamily: p.settings.fontFamily === "mono" ? "mono" : "serif",
-                readingWidth: ["narrow", "normal", "wide"].includes(
-                  p.settings.readingWidth
-                )
-                  ? p.settings.readingWidth
-                  : "normal",
-                lineHeight: ["tight", "normal", "loose"].includes(
-                  p.settings.lineHeight
-                )
-                  ? p.settings.lineHeight
-                  : "normal",
-              }
-            : current.settings,
-          // Dark is the only theme; coerce any legacy persisted value to dark.
-          theme: "dark",
-        };
-      },
-      // Avoid SSR/CSR hydration mismatch: rehydrate explicitly on mount.
-      skipHydration: true,
-    }
-  )
-);
+  }));
 
-/** Convenience: is chapter index `i` in the read set? */
-export const selectIsRead = (i: number) => (s: DcState) =>
-  s.readChapters.includes(i);
+export type ReaderStore = ReturnType<typeof createReader>;
+export const ReaderContext = createContext<ReaderStore | null>(null);
 
-/** Convenience: is chapter index `i` bookmarked? */
-export const selectIsBookmarked = (i: number) => (s: DcState) =>
-  s.bookmarks.includes(i);
+export function useDcStore() {
+  const store = useContext(ReaderContext);
+  if (!store) throw new Error("Missing reader context");
+  return store;
+}
 
-/** Convenience: reading progress fraction for chapter `i` (0 if unset). */
-export const selectChProgress = (i: number) => (s: DcState) =>
-  s.chProgressMap[i] ?? 0;
-
-/** Type helper for chapter data lookups. */
-export const chapterAt = (i: number): Chapter =>
-  CH[Math.max(0, Math.min(CH.length - 1, i))];
+export function useDc<T>(selector: (state: DcState) => T): T {
+  return useStore(useDcStore(), selector);
+}

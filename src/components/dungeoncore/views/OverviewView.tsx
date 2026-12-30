@@ -1,97 +1,115 @@
 "use client";
 
-import { ARCS, CH, IMG, OVERVIEW, VIEW_META } from "@/lib/story-data";
+import { useState } from "react";
+import { ARCS, CH, OVERVIEW } from "@/lib/story-data";
 import { useDc } from "@/lib/dungeoncore/store";
-import { vibrate } from "@/lib/dungeoncore/utils";
-import { SectionHead } from "../SectionHead";
-import { FadeImg } from "../FadeImg";
+import { pad } from "@/lib/dungeoncore/utils";
+import { asset } from "@/lib/asset";
 
-/** OverviewView — landing view: hero, principles, arc spine, reading entry point. */
+const prose = CH.filter(c => c.mode === "prose").length;
+const arcs = ARCS.map((arc, i) => ({
+  ...arc, chapters: CH.filter(c => c.arc === i),
+}));
+
+function BookmarkIcon({filled = false}: {filled?: boolean}) {
+  return <svg width="18" height="20" viewBox="0 0 20 22" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    <path d="M4 3Q4 2 5 2H15Q16 2 16 3V20L10 16L4 20Z"/>
+  </svg>;
+}
+
 export function OverviewView() {
-  const openChapter = useDc((s) => s.openChapter);
-  const setAnnounce = useDc((s) => s.setAnnounce);
-  const m = VIEW_META.overview;
-
-  const onBeginReading = () => {
-    vibrate(10);
-    setAnnounce("Opening the manuscript at Chapter 1");
-    openChapter(0);
-  };
+  const open = useDc(s => s.openChapter);
+  const last = useDc(s => s.lastChapter);
+  const saved = useDc(s => s.bookmarks);
+  const read = useDc(s => s.readChapters);
+  const progress = useDc(s => s.chProgressMap);
+  const bookmark = useDc(s => s.toggleBookmark);
+  const replay = useDc(s => s.setBooted);
+  const stability = useDc(s => s.stability);
+  const [expanded, setExpanded] = useState([0]);
+  const [spoilers, setSpoilers] = useState(false);
 
   return (
-    <div className="view">
-      <SectionHead tag={m.tag} title={m.title} sub={m.sub} />
-      <section className="hero" aria-label="Dungeoncore Necromancer — introduction">
-        <FadeImg
-          className="hero__img"
-          src={IMG.core}
-          alt="The Core — the protagonist's first awareness, a blue pulse beneath ancient stone, from the opening chapter."
-        />
-        <div className="hero__overlay">
-          <div className="hero__tag">{OVERVIEW.hero.tag}</div>
-          <h2 className="hero__title">{OVERVIEW.hero.title}</h2>
-          <p className="hero__blurb">{OVERVIEW.hero.blurb}</p>
+    <div className="library">
+      <section className="cover">
+        <img className="cover-art" alt="Five lantern bearers descend toward the blue pulse beneath the stone." width="1536" height="1024" fetchPriority="high"
+          src={asset("/art/pulse.webp")}
+          srcSet={asset("/art/pulse-small.webp") + " 768w, " + asset("/art/pulse.webp") + " 1536w"}
+          sizes="(max-width: 700px) 95vw, 55vw" />
+        <div className="cover-text">
+          <div className="eyebrow">Dark fantasy <span>✦</span> Serial novel</div>
+          <h1>Dungeoncore<br/><em>Necromancer</em></h1>
+          <p>Seven arcs. Sixty-three chapters. One truth, buried under twenty-seven thousand loops.</p>
+          <div className="cover-actions">
+            <button className="begin" onClick={() => open(last ?? 0)}>
+              <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" fill="none" aria-hidden="true">
+                <path d="M12 6Q8 3 2 4V19Q8 18 12 21Q16 18 22 19V4Q16 3 12 6V21"/>
+              </svg>
+              {last == null ? "Begin reading" : "Continue · Ch. " + pad(last+1)}
+            </button>
+            <button className="replay" onClick={() => replay(false)}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M3 2L13 8L3 14Z"/></svg>
+              Replay opening
+            </button>
+          </div>
+          {last !== null && <div className="last-read">{CH[last].title} · {Math.round(100*(progress[last] ?? 0))}%</div>}
         </div>
       </section>
-      <div
-        className="notebox"
-        dangerouslySetInnerHTML={{ __html: OVERVIEW.noteBox }}
-      />
 
-      {/* Entry point — open the manuscript at Chapter 1.
-          Per-chapter printing (Save as PDF) is available from the manuscript
-          view's toolbar; the static GitHub Pages build has no server-side PDF
-          renderer, so the browser print dialog is used instead. */}
-      <div className="download-bar">
-        <button
-          className="download-btn"
-          onClick={onBeginReading}
-          aria-label="Begin reading the manuscript at Chapter 1"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M3 2.5A1.5 1.5 0 014.5 1h7A1.5 1.5 0 0113 2.5v11a.5.5 0 01-.77.42L8 11.1l-4.23 2.82A.5.5 0 013 13.5v-11z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-          </svg>
-          <span>BEGIN READING THE MANUSCRIPT</span>
-        </button>
-        <p className="download-hint">
-          Opens Chapter 1 · use the print icon in any chapter to save it as a PDF
-        </p>
-      </div>
-
-      <div className="sectionhead__tag" style={{ marginTop: "var(--sp-5)" }}>
-        {OVERVIEW.principlesTag}
-      </div>
-      <div className="principles">
-        {OVERVIEW.principles.map((p) => (
-          <div className="prin" key={p.n}>
-            <div className="prin__num">{p.n}</div>
-            <h3 className="prin__title">{p.title}</h3>
-            <p className="prin__body">{p.body}</p>
+      <div className="library-grid">
+        <section aria-labelledby="chapters-title">
+          <div className="library-heading">
+            <h2 id="chapters-title">Chapters</h2>
+            <span>{prose} in full · {CH.length-prose} outlines</span>
           </div>
-        ))}
-      </div>
-      <div className="rule" />
-      <div className="sectionhead__tag">{OVERVIEW.arcSpineTag}</div>
-      <p className="sectionhead__sub" style={{ marginBottom: "var(--sp-5)" }}>
-        {OVERVIEW.arcSpineSub}
-      </p>
-      <div className="arcspine">
-        {ARCS.map((arc, ai) => {
-          const firstCh = CH.findIndex((c) => c.arc === ai);
-          return (
-            <button
-              className="arcspine__item"
-              key={ai}
-              onClick={() => openChapter(firstCh)}
-            >
-              <span className="arcspine__num">{arc.n}</span>
-              <span className="arcspine__main">
-                <span className="arcspine__title">{arc.t}</span>
-                <span className="arcspine__range">{arc.s}</span>
-              </span>
-            </button>
-          );
-        })}
+          {arcs.map((arc, i) => {
+            const active = expanded.includes(i);
+            return <div className="volume" key={arc.n}>
+              <button className="volume-heading" aria-expanded={active}
+                onClick={() => setExpanded(active ? expanded.filter(n => n !== i) : [...expanded,i])}>
+                <img src={asset(arc.img)} width="78" height="56" loading="lazy" alt=""/>
+                <span>
+                  <small>Arc {arc.n} &nbsp; · &nbsp; {arc.s}</small>
+                  {i < 3 || spoilers ? arc.t.toLowerCase() : "Later chapters"}
+                </span>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 7L10 13L16 7"/></svg>
+              </button>
+              {active && <div className="contents-list">
+                {i >= 3 && !spoilers && <button className="reveal" onClick={() => setSpoilers(true)}>Show later arc titles (spoilers)</button>}
+                {arc.chapters.map(c => {
+                  const idx = c.n - 1;
+                  const marked = saved.includes(idx);
+                  return <div className="contents-row" key={c.n}>
+                    <button onClick={() => open(idx)}>
+                      <span className="folio">{pad(c.n)}</span>
+                      <span>{c.title} {read.includes(idx) && <span aria-label="Read">✓</span>}</span>
+                      <small className={"kind-" + c.mode}>{c.mode === "prose" ? "Full prose" : "Outline"}</small>
+                    </button>
+                    <button className="save" aria-label={(marked ? "Remove bookmark for " : "Bookmark ") + c.title} aria-pressed={marked} onClick={() => bookmark(idx)}>
+                      <BookmarkIcon filled={marked}/>
+                    </button>
+                  </div>;
+                })}
+              </div>}
+            </div>;
+          })}
+        </section>
+        <aside className="shelf">
+          <h2>Your library</h2>
+          <div className="ledger">
+            <div className="ledger-stat"><span>Reading progress</span><b>{read.length} / {CH.length}</b></div>
+            <progress value={read.length} max={CH.length} aria-label="Chapters marked as read"/>
+            <h3><BookmarkIcon/> Bookmarks <span>{saved.length}</span></h3>
+            {saved.length ? saved.map(i => <button className="saved-chapter" key={i} onClick={() => open(i)}>{pad(i+1)} &nbsp; {CH[i].title}</button>)
+              : <p>Use the ribbon beside a chapter to save it here.</p>}
+          </div>
+          <div className="cycle-info"><span>Cycle 27,072</span><span>Stability {stability.toFixed(1)}%</span></div>
+          <details className="authors-notes">
+            <summary>Author’s notes · Spoilers</summary>
+            <p>{OVERVIEW.hero.blurb}</p>
+            {OVERVIEW.principles.map(p => <div key={p.n}><h3>{p.title}</h3><p>{p.body}</p></div>)}
+          </details>
+        </aside>
       </div>
     </div>
   );

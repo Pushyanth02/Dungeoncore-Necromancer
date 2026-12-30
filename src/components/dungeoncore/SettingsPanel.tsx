@@ -25,6 +25,8 @@ export function SettingsPanel({
   const ref = panelRef ?? localRef;
   useFocusTrap(ref, true);
 
+  const scale = useDc(s => s.fontScale);
+  const setScale = useDc(s => s.setFontScale);
   const settings = useDc((s) => s.settings);
   const setSettings = useDc((s) => s.setSettings);
   const focusMode = useDc((s) => s.focusMode);
@@ -62,9 +64,18 @@ export function SettingsPanel({
             height={16}
             aria-hidden="true"
           />
-          <span>READING SETTINGS</span>
+          <span>Reading settings</span>
+          <button className="close-settings" aria-label="Close settings" onClick={() => onClose(false)}>✕</button>
         </div>
         <div className="settings-popover__body">
+          <div className="settings-row">
+            <span className="settings-row__label">Text size</span>
+            <div className="seg">
+              <button aria-label="Decrease text size" onClick={() => setScale(scale - 0.1)}>−</button>
+              <button aria-label="Reset text size" onClick={() => setScale(1)}>{Math.round(scale * 100)}%</button>
+              <button aria-label="Increase text size" onClick={() => setScale(scale + 0.1)}>+</button>
+            </div>
+          </div>
           <div className="settings-row">
             <div>
               <div className="settings-row__label">Body Font</div>
@@ -126,7 +137,7 @@ export function SettingsPanel({
             </div>
             <button
               className={`toggle${focusMode ? " toggle--on" : ""}`}
-              onClick={() => setFocusMode((v) => !v)}
+              onClick={() => { setFocusMode((v) => !v); onClose(false); }}
               aria-pressed={focusMode}
               aria-label="Toggle focus mode"
             />

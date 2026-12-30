@@ -13,7 +13,7 @@ A serialized-novel reading platform and narrative world engine built with Next.j
 
 The reader begins where the protagonist awakens — an animal consciousness trapped in a subterranean core that is also its own body — and the interface itself evolves as the story deepens from dungeon-management dark fantasy into cosmic existential tragedy.
 
-> **Single Curated Void Aesthetic:** The platform ships with a unified, meticulously calibrated dark aesthetic. Contrast, typography, and luminance are tuned for immersive, distraction-free reading during long sessions.
+The cover takes its blue sun from the first chapter and its five lantern bearers from the second. The cover, journal and three doors are AI-generated illustrations in a limited woodcut palette. Each arc has a separate editable SVG in `public/art/`. The emblem echoes the reflections beneath the sun.
 
 ---
 
@@ -36,16 +36,16 @@ The reader begins where the protagonist awakens — an animal consciousness trap
 
 ## Features
 
-- **63-Chapter Manuscript** — Complete prose for initial chapters and structured narrative treatment outlines across all 63 chapters.
+- **63-Chapter Manuscript** — Chapters 1–3 are full prose. Chapters 4–63 are outlines with story beats and spoilers.
 - **7-Arc Narrative Architecture** — Expandable chapter lists tagged with boss encounters, climax milestones, and temporal anchors.
 - **Interactive World Codex** — Comprehensive 8-faction compendium, deep chronological timeline, and antagonist profiles.
 - **Craft & Endings Registry** — Live-filtered foreshadowing index tracking story threads across all arcs alongside three terminal outcome vectors.
 - **Unified Command Palette (`⌘K` / `Ctrl+K`)** — High-speed fuzzy search across all sections, chapters, factions, chronology events, antagonist dossiers, and foreshadowing entries with contextual excerpts.
-- **Customizable Reading Engine** — Switch between Serif, Sans, and Monospace typography, adjust font scale, customize column widths, modify line height, and toggle distraction-free Focus Mode.
+- **Customizable Reading Engine** — Switch between Serif and Monospace typography, adjust font scale, customize column widths, modify line height, and toggle distraction-free Focus Mode.
 - **Progress Tracking & Bookmarks** — Automatic per-chapter scroll progress saving, resume-reading prompts, and mark-as-read toggles backed by `localStorage`.
 - **Native Print-to-PDF Engine** — Clean print stylesheet (`@media print`) that isolates prose onto pristine, readable white pages and strips all chrome.
 - **Generative Ambient Music Synthesizer** — Six real-time procedural soundscapes created directly in browser memory using the Web Audio API with zero external audio assets.
-- **Full Accessibility (WCAG AA)** — Keyboard navigation, focus trapping, ARIA live region announcements, and reduced-motion query support.
+- **Accessibility features** — Keyboard navigation, focus trapping, ARIA live region announcements, and reduced-motion query support.
 - **Zero Server Runtime** — 100% static export (`output: "export"`) deployable to GitHub Pages, Cloudflare Pages, Netlify, or any static hosting service.
 
 ---
@@ -101,8 +101,8 @@ The platform features multiple hidden interaction layers embedded within the int
 
 - **The Konami Code**: Enter `↑ ↑ ↓ ↓ ← → ← → B A` anywhere on the site to trigger the Cosmic Decay overlay.
 - **The Core Glyph**: Click the header glyph icon 7 times in succession to reveal hidden protagonist memories.
-- **The Lullaby Resonance**: Type `lullaby` anywhere on the keyboard to automatically tune the procedural audio engine to Arc VII's harmonic theme.
-- **Reality Stability Meter**: Reader interactions, loop transitions, and secret discoveries dynamically adjust the systemic reality stability value.
+- **The Lullaby Resonance**: Type `lullaby` outside a text field to reveal a hidden message.
+- **Reality Stability Meter**: The footer tracks stability as you move through the chapters.
 
 ---
 
@@ -130,7 +130,7 @@ The platform features multiple hidden interaction layers embedded within the int
 | **State Management** | [Zustand 5](https://github.com/pmndrs/zustand) (with `persist` middleware) |
 | **Icons** | [Lucide React](https://lucide.dev/) |
 | **Typography** | Playfair Display, Literata, JetBrains Mono (`next/font`) |
-| **Runtime & Package Manager** | [Bun](https://bun.sh/) (compatible with Node.js ≥ 20) |
+| **Runtime & Package Manager** | [Bun](https://bun.sh/) (compatible with Node.js ≥ 20.9) |
 | **CI / CD & Deployment** | GitHub Actions + GitHub Pages |
 
 ---
@@ -153,12 +153,12 @@ Dungeoncore-Necromancer/
 │   ├── app/
 │   │   ├── globals.css            # Tailored theme tokens, typography, and print styles
 │   │   ├── layout.tsx             # Root layout with font optimization and metadata
-│   │   └── page.tsx               # Primary application orchestrator and event hub
+│   │   └── page.tsx               # Library entry point and reader shell
 │   ├── components/
 │   │   ├── ErrorBoundary.tsx      # Application error boundary
 │   │   └── dungeoncore/           # Modular reader components & views
 │   │       ├── views/             # Overview, Manuscript, World, Craft, EasterEggs views
-│   │       ├── Boot.tsx           # Hydration boot animation and preloader
+│   │       ├── Boot.tsx           # Optional opening sequence
 │   │       ├── CommandPalette.tsx # ⌘K fuzzy archive search
 │   │       ├── MusicPlayer.tsx    # Web Audio real-time DSP synthesizer
 │   │       ├── SettingsPanel.tsx  # Typography, scale, and layout customization
@@ -178,7 +178,7 @@ Dungeoncore-Necromancer/
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) ≥ 20 or [Bun](https://bun.sh/) ≥ 1.0 (recommended)
+- [Node.js](https://nodejs.org/) ≥ 20.9 and [Bun](https://bun.sh/) 1.3.14 for the full test suite. CI uses Node 24.22.3.
 
 ### 1. Clone the Repository
 
@@ -208,17 +208,31 @@ bun run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### 4. Build and Lint
+### 4. Build and test
 
 ```bash
 # Run ESLint check
 bun run lint
 
-# Build static production export into `out/`
+bun run test
 bun run build
+bunx playwright install chromium
+bun run test:e2e
 ```
 
 ---
+
+### Local verification and rollback
+
+Serve the root export with `bun tests/serve.ts` and open http://127.0.0.1:4173/.
+The production HTML for each chapter lives at `/read/01/` through `/read/63/`.
+Old links such as `#ch=4` still work. For a project subpath set
+`NEXT_PUBLIC_BASE_PATH=/Dungeoncore-Necromancer` for both build and test commands.
+Use `CHROMIUM_PATH` to select an existing Chromium executable when testing locally.
+
+Before releasing, retain the last working export for the same base path.
+If navigation or saves regress, restore that export and preserve both versions of the browser data.
+The previous version reads its original save and cannot see newer v2 edits.
 
 ## Deployment to GitHub Pages
 
@@ -230,7 +244,7 @@ This project is configured for automated, zero-configuration static deployment t
 2. The workflow installs dependencies via Bun, executes `actions/configure-pages@v5` to determine the repository base path, and runs `bun run build`.
 3. Next.js statically exports the application to the `out/` directory with `output: "export"`.
 4. A `.nojekyll` file is verified in `out/` so GitHub Pages serves `_next/` static bundles without interference.
-5. The `out/` artifact is uploaded and deployed to GitHub Pages.
+5. Playwright checks the actual Pages export before upload and deployment. The root build, test suite and lint must also pass.
 
 ### Enabling GitHub Pages in Your Repository
 
@@ -243,7 +257,7 @@ This project is configured for automated, zero-configuration static deployment t
 
 ## Architecture & Design Principles
 
-- **Hydration Safety**: State persistence uses Zustand with `skipHydration: true`. An explicit `rehydrate()` runs on mount while the `Boot` component prevents flash of unstyled content or hydration mismatch.
+- **Local reading data** — Each reader has its own Zustand store. The browser imports version 1 saves once and keeps the original key. Bookmarks and positions use separate chapter keys. Blocked storage enables session-only reading.
 - **Zero Asset Audio**: Ambient audio relies completely on Web Audio oscillators, biquad filters, and procedural impulse responses, keeping bundle size minimal and avoiding external asset network requests.
 - **Isolated Asset Resolution**: All static asset references pass through `asset(path)` from `src/lib/asset.ts`, which automatically handles root-domain deployments as well as subpath-hosted GitHub Pages (`https://<user>.github.io/<repo>/`).
 - **Separation of Concerns**: Narrative prose, character codex, chronology data, and system settings exist as pure typed data models in `src/lib/story-data.ts`, decoupled from React presentation components.
